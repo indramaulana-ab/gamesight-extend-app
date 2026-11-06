@@ -46,7 +46,7 @@ Authorization: Bearer <token with ADMIN:NAMESPACE:{studioNamespace}:GDPR:CONFIGU
 {
   "services": [
     {
-      "name": "gamesight",
+      "id": "gamesight",
       "type": "EXTEND",
       "extendConfig": { "namespace": "studioa-game1", "appName": "gamesight-gdpr-app" }
     }
