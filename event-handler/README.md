@@ -106,6 +106,16 @@ The checked-in code was generated with protoc 3.21.9, protoc-gen-go 1.36.11 and
 protoc-gen-go-grpc 1.6.0. New messages go at the end of the proto's message list, so the generated
 code of the existing ones keeps its indexes.
 
+## Deploy on Extend
+
+Create the app as an **Event Handler** (`ags extend create-app … --json '{"scenario":"event-handler"}'`)
+in the game namespace whose logins it forwards. Extend subscribes it to the two IAM topics of the
+gRPC services the app registers; nothing is chosen in the Admin Portal. Build from the repo root:
+
+```sh
+ags extend image-upload --namespace <ns> --app <app> --image-tag <tag> --work-dir . --dockerfile event-handler/Dockerfile --login
+```
+
 ## Environment
 
 | Variable | Required | Default | Notes |
@@ -113,7 +123,8 @@ code of the existing ones keeps its indexes.
 | `GAMESIGHT_NAMESPACES` | yes | | See the [root README](../README.md). Each entry needs `gameId` and `ingestKeyEnv`. |
 | the key env vars named in `ingestKeyEnv` | yes | | Gamesight In-Game Integration API keys. Store them as Extend secrets. |
 | `GAMESIGHT_CONSENT_POLICY_ID` | yes | | AGS Legal policy ID the player must have accepted |
-| `AB_BASE_URL`, `AB_CLIENT_ID`, `AB_CLIENT_SECRET` | yes | | Set by Extend. The IAM client needs `ADMIN:NAMESPACE:{namespace}:LEGAL [READ]`. |
+| `AB_BASE_URL` | yes | | Set by Extend. |
+| `AB_CLIENT_ID`, `AB_CLIENT_SECRET` | yes | | An IAM client you create and set on the app (the secret as an Extend secret). It needs `ADMIN:NAMESPACE:{namespace}:LEGAL [READ]`. |
 | `GAMESIGHT_LOGIN_EVENT_TYPE` | no | `login` | Gamesight event type sent for a login |
 | `GAMESIGHT_REGISTRATION_EVENT_TYPE` | no | `registration` | Gamesight event type sent with each login. Set it to an empty value to turn registration off. |
 | `GAMESIGHT_DISABLED_PLATFORMS` | no | none | Comma-separated platform IDs, e.g. `ps5,xbox` |

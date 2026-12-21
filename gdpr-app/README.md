@@ -42,6 +42,17 @@ The app does not check a token on its gRPC calls. For an `EXTEND` registration A
 delegate token, but the app relies on the Extend platform's network isolation instead, so never
 expose its gRPC port outside the cluster.
 
+## Deploy on Extend
+
+Create the app as an **Override** app (`ags extend create-app … --json '{"scenario":"function-override"}'`)
+in a game namespace. AGS GDPR finds an `EXTEND` registration through the Extend app manager and
+calls the app's internal gRPC address on port 6565, which is what an Override app serves. Build from
+the repo root:
+
+```sh
+ags extend image-upload --namespace <ns> --app <app> --image-tag <tag> --work-dir . --dockerfile gdpr-app/Dockerfile --login
+```
+
 ## Environment
 
 | Variable | Required | Default | Notes |
