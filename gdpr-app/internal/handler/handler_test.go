@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	pb "github.com/AccelByte/accelbyte-gdpr-go-sdk/pkg/pb"
+
 	"github.com/AccelByte/gamesight-extend-app/pkg/config"
 	"github.com/AccelByte/gamesight-extend-app/pkg/gamesight"
 )
@@ -29,12 +31,19 @@ type fakeGamesight struct {
 	mu    sync.Mutex
 	calls []call
 	err   error // returned by every call when set
+	// failFor fails only calls for this user ID, when set.
+	failFor string
+	// Response bodies; empty means the defaults below.
+	eventsBody, touchpointsBody string
 }
 
 func (f *fakeGamesight) record(op, key string, gameID int, userID string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, call{op, key, gameID, userID})
+	if f.failFor != "" && userID == f.failFor {
+		return &gamesight.APIError{Op: op, Status: 503}
+	}
 	return f.err
 }
 
@@ -46,6 +55,9 @@ func (f *fakeGamesight) UserEvents(_ context.Context, key string, gameID int, us
 	if err := f.record("events", key, gameID, userID); err != nil {
 		return nil, err
 	}
+	if f.eventsBody != "" {
+		return []byte(f.eventsBody), nil
+	}
 	return []byte(`{"events":[{"type":"game_launch"}]}`), nil
 }
 
@@ -53,11 +65,10 @@ func (f *fakeGamesight) UserTouchpoints(_ context.Context, key string, gameID in
 	if err := f.record("touchpoints", key, gameID, userID); err != nil {
 		return nil, err
 	}
-	return []byte(`{"clicks":[],"impressions":[]}`), nil
-}
-
-func (f *fakeGamesight) DoNotTrack(_ context.Context, key string, gameID int, userIDs []string) error {
-	return f.record("dnt", key, gameID, strings.Join(userIDs, ","))
+	if f.touchpointsBody != "" {
+		return []byte(f.touchpointsBody), nil
+	}
+	return []byte(`{"clicks":[{"network":"steam"}],"impressions":[]}`), nil
 }
 
 // The ticket's example: the app lives in studioA-game1; the player has played
@@ -197,6 +208,86 @@ func TestDataGeneration_SkippedAccountsReturnNothing(t *testing.T) {
 	}
 }
 
+func TestDataGeneration_EmptyModulesLeftOut(t *testing.T) {
+	cases := []struct {
+		name                string
+		events, touchpoints string
+		want                []string // modules in the export; none means a nil result
+	}{
+		{"both empty", `{"events":[]}`, `{"clicks":[],"impressions":[]}`, nil},
+		{"only events", `{"events":[{"type":"login"}]}`, `{"clicks":[],"impressions":[]}`, []string{ModuleEvents}},
+		{"only touchpoints", `{"events":[]}`, `{"clicks":[],"impressions":[{"ad":"x"}]}`, []string{ModuleTouchpoints}},
+		{"unknown shape kept", `{"events":[],"note":"x"}`, `not json`, []string{ModuleEvents, ModuleTouchpoints}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h, _ := newHandler(t, &fakeGamesight{eventsBody: tc.events, touchpointsBody: tc.touchpoints}, nil)
+			res, err := h.DataGeneration("studioa-game1", "g1-user", false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want == nil {
+				if res != nil {
+					t.Fatalf("want no export, got %+v", res)
+				}
+				return
+			}
+			if res == nil || len(res.Data) != len(tc.want) {
+				t.Fatalf("want modules %v, got %+v", tc.want, res)
+			}
+			for _, m := range tc.want {
+				if res.Data[m] == nil {
+					t.Fatalf("missing module %s in %+v", m, res.Data)
+				}
+			}
+		})
+	}
+}
+
+func TestPlatformAccountClosure_RemovesEachMappedGameAccount(t *testing.T) {
+	f := &fakeGamesight{}
+	h, _ := newHandler(t, f, config.Namespaces{
+		"studioa-game1": {GameID: 101, GDPRKey: "key-game1"},
+		"studioa-game2": {GameID: 202, GDPRKey: "key-game2"},
+	})
+	accounts := []*pb.AccountInfo{
+		{Namespace: "studioa", UserId: "studio-user"},
+		{Namespace: "studioa-game1", UserId: "g1-user"},
+		{Namespace: "studioa-game2", UserId: "g2-user"},
+		{Namespace: "studioa-game3", UserId: "g3-user"},
+	}
+	if err := h.PlatformAccountClosure("steam", "7656119", accounts); err != nil {
+		t.Fatal(err)
+	}
+	want := []call{{"remove", "key-game1", 101, "g1-user"}, {"remove", "key-game2", 202, "g2-user"}}
+	if len(f.calls) != 2 || f.calls[0] != want[0] || f.calls[1] != want[1] {
+		t.Fatalf("got %+v, want %+v", f.calls, want)
+	}
+}
+
+func TestPlatformAccountClosure_OneFailureFailsTheCallButTriesEveryAccount(t *testing.T) {
+	f := &fakeGamesight{failFor: "g1-user"}
+	h, logs := newHandler(t, f, config.Namespaces{
+		"studioa-game1": {GameID: 101, GDPRKey: "key-game1"},
+		"studioa-game2": {GameID: 202, GDPRKey: "key-game2"},
+	})
+	err := h.PlatformAccountClosure("steam", "7656119", []*pb.AccountInfo{
+		{Namespace: "studioa-game1", UserId: "g1-user"},
+		{Namespace: "studioa-game2", UserId: "g2-user"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "studioa-game1") {
+		t.Fatalf("want an error naming studioa-game1 so GDPR retries, got %v", err)
+	}
+	if len(f.calls) != 2 {
+		t.Fatalf("want both accounts tried, got %+v", f.calls)
+	}
+	for _, leak := range []string{"g1-user", "7656119"} {
+		if strings.Contains(err.Error(), leak) || strings.Contains(logs.String(), leak) {
+			t.Fatalf("%s leaked: err=%v logs=%s", leak, err, logs.String())
+		}
+	}
+}
+
 func TestDataGeneration_FailureReturnsError(t *testing.T) {
 	h, _ := newHandler(t, &fakeGamesight{err: &gamesight.APIError{Status: 500}}, nil)
 	res, err := h.DataGeneration("studioa-game1", "g1-user", false)
@@ -206,37 +297,27 @@ func TestDataGeneration_FailureReturnsError(t *testing.T) {
 }
 
 func TestDataRestriction(t *testing.T) {
-	t.Run("restrict adds to Do Not Track", func(t *testing.T) {
-		f := &fakeGamesight{}
-		h, _ := newHandler(t, f, nil)
-		if err := h.DataRestriction("studioa-game1", "g1-user", true, false); err != nil {
-			t.Fatal(err)
-		}
-		if len(f.calls) != 1 || f.calls[0] != (call{"dnt", "key-game1", 101, "g1-user"}) {
-			t.Fatalf("unexpected calls %+v", f.calls)
-		}
-	})
-	t.Run("lifting succeeds without a call and warns", func(t *testing.T) {
-		f := &fakeGamesight{}
-		h, logs := newHandler(t, f, nil)
-		if err := h.DataRestriction("studioa-game1", "g1-user", false, false); err != nil {
-			t.Fatal(err)
-		}
-		if len(f.calls) != 0 || !strings.Contains(logs.String(), `"level":"WARN"`) {
-			t.Fatalf("calls=%+v logs=%s", f.calls, logs.String())
-		}
-	})
-	t.Run("studio account skipped", func(t *testing.T) {
-		f := &fakeGamesight{}
-		h, _ := newHandler(t, f, nil)
-		if err := h.DataRestriction("studioa", "u", true, true); err != nil || len(f.calls) != 0 {
-			t.Fatalf("err=%v calls=%+v", err, f.calls)
-		}
-	})
-	t.Run("failure returns error", func(t *testing.T) {
-		h, _ := newHandler(t, &fakeGamesight{err: errors.New("connection reset")}, nil)
-		if err := h.DataRestriction("studioa-game1", "g1-user", true, false); err == nil {
-			t.Fatal("want an error")
-		}
-	})
+	cases := []struct {
+		name               string
+		namespace          string
+		restrict, isStudio bool
+	}{
+		{"restrict on a mapped game", "studioa-game1", true, false},
+		{"lift on a mapped game", "studioa-game1", false, false},
+		{"studio account", "studioa", true, true},
+		{"unmapped game", "studioa-game2", true, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			// A Gamesight that fails every call: DataRestriction must not make one.
+			f := &fakeGamesight{err: errors.New("must not be called")}
+			h, _ := newHandler(t, f, nil)
+			if err := h.DataRestriction(c.namespace, "g1-user", c.restrict, c.isStudio); err != nil {
+				t.Fatalf("want success, got %v", err)
+			}
+			if len(f.calls) != 0 {
+				t.Fatalf("want no Gamesight call, got %+v", f.calls)
+			}
+		})
+	}
 }

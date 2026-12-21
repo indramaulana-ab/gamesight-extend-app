@@ -1,7 +1,7 @@
 // Copyright (c) 2026 AccelByte Inc. All Rights Reserved.
 // This program is made available under the terms of the MIT License.
 
-// Package handler implements the three AGS GDPR workflows against Gamesight.
+// Package handler implements the AGS GDPR workflows against Gamesight.
 //
 // AGS GDPR calls the app once per account a player has under the studio: once
 // for the studio (publisher) account, with isPublisherNamespace=true, and once for
@@ -18,12 +18,14 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"time"
 
 	"github.com/AccelByte/accelbyte-gdpr-go-sdk/pkg/object"
+	pb "github.com/AccelByte/accelbyte-gdpr-go-sdk/pkg/pb"
 
 	"github.com/AccelByte/gamesight-extend-app/pkg/config"
 	"github.com/AccelByte/gamesight-extend-app/pkg/gamesight"
@@ -34,7 +36,6 @@ type Gamesight interface {
 	RemoveUser(ctx context.Context, gdprKey string, gameID int, userID string) error
 	UserEvents(ctx context.Context, gdprKey string, gameID int, userID string) ([]byte, error)
 	UserTouchpoints(ctx context.Context, gdprKey string, gameID int, userID string) ([]byte, error)
-	DoNotTrack(ctx context.Context, gdprKey string, gameID int, userIDs []string) error
 }
 
 // Module names of the files in the player's data export.
@@ -108,37 +109,81 @@ func (h *Handler) DataGeneration(namespace, userID string, isPublisherNamespace 
 	if err != nil {
 		return nil, h.fail("generation", namespace, err)
 	}
-	h.log.Info("Gamesight data exported", "namespace", namespace, "gameId", game.GameID)
-	return &object.DataGenerationResult{Data: map[string][]byte{
-		ModuleEvents:      events,
-		ModuleTouchpoints: touchpoints,
-	}}, nil
+	data := map[string][]byte{}
+	if !isEmptyExport(events) {
+		data[ModuleEvents] = events
+	}
+	if !isEmptyExport(touchpoints) {
+		data[ModuleTouchpoints] = touchpoints
+	}
+	if len(data) == 0 {
+		h.log.Info("no Gamesight data for player", "namespace", namespace, "gameId", game.GameID)
+		return nil, nil
+	}
+	h.log.Info("Gamesight data exported", "namespace", namespace, "gameId", game.GameID, "modules", len(data))
+	return &object.DataGenerationResult{Data: data}, nil
 }
 
-// DataRestriction handles a player's account being disabled (restrict=true) or
-// re-enabled (restrict=false), the right to restrict processing.
+// isEmptyExport reports whether a Gamesight GDPR response holds no records:
+// a JSON object whose values are all empty arrays, such as {"events":[]} or
+// {"clicks":[],"impressions":[]}. Anything it can't read counts as data, so
+// nothing is dropped from a player's export by mistake.
+func isEmptyExport(body []byte) bool {
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(body, &obj); err != nil {
+		return false
+	}
+	for _, v := range obj {
+		var arr []json.RawMessage
+		if err := json.Unmarshal(v, &arr); err != nil || len(arr) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// PlatformAccountClosure handles a player closing their account on a platform
+// (Steam, Xbox, PlayStation) that AGS GDPR is set up to watch. GDPR passes every
+// AGS account linked to the closed platform account: the studio account and each
+// game account. The player's Gamesight data is removed for each mapped game
+// account, the same as DataDeletion.
 //
-// Restricting adds the player to the game's Gamesight Do Not Track list, so
-// Gamesight stops processing events for them. Gamesight documents no API to take
-// a player off that list, so lifting a restriction succeeds without a call and
-// logs a warning: an operator removes the player in the Gamesight dashboard.
-func (h *Handler) DataRestriction(namespace, userID string, restrict, isPublisherNamespace bool) error {
-	game, ok := h.route("restriction", namespace, isPublisherNamespace)
-	if !ok {
-		return nil
-	}
-	if !restrict {
-		h.log.Warn("restriction lifted in AGS, but Gamesight has no API to undo Do Not Track: remove the player in the Gamesight dashboard if tracking should resume",
-			"namespace", namespace, "gameId", game.GameID)
-		return nil
-	}
+// GDPR only calls this when the app is also registered in the platform account
+// closure configuration, which is separate from the GDPR services configuration.
+func (h *Handler) PlatformAccountClosure(platform, _ string, accounts []*pb.AccountInfo) error {
 	ctx, cancel := context.WithTimeout(context.Background(), h.timeout)
 	defer cancel()
 
-	if err := h.gs.DoNotTrack(ctx, game.GDPRKey, game.GameID, []string{userID}); err != nil {
-		return h.fail("restriction", namespace, err)
+	var errs []error
+	for _, a := range accounts {
+		namespace := a.GetNamespace()
+		// The closure call has no studio flag; the studio namespace is never in
+		// GAMESIGHT_NAMESPACES, so the lookup skips it.
+		game, ok := h.route("closure", namespace, false)
+		if !ok {
+			continue
+		}
+		if err := h.gs.RemoveUser(ctx, game.GDPRKey, game.GameID, a.GetUserId()); err != nil {
+			errs = append(errs, h.fail("closure", namespace, err))
+			continue
+		}
+		h.log.Info("Gamesight removal queued after platform account closure",
+			"namespace", namespace, "gameId", game.GameID, "platform", platform)
 	}
-	h.log.Info("player added to Gamesight Do Not Track", "namespace", namespace, "gameId", game.GameID)
+	return errors.Join(errs...)
+}
+
+// DataRestriction handles a player's account being disabled (restrict=true) or
+// re-enabled (restrict=false), the right to restrict processing. It succeeds
+// without calling Gamesight.
+//
+// AGS data restriction hides a player from other players. Players never see
+// Gamesight, an attribution tool for the studio, so there is nothing to hide.
+// Gamesight's Do Not Track list also has no API to take a player off it, so a
+// restriction lifted in AGS could never be honoured there. A player who wants
+// their Gamesight data gone requests account deletion, which DataDeletion handles.
+func (h *Handler) DataRestriction(namespace, _ string, restrict, _ bool) error {
+	h.log.Debug("restriction not forwarded to Gamesight", "namespace", namespace, "restrict", restrict)
 	return nil
 }
 

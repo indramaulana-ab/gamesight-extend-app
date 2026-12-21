@@ -3,8 +3,7 @@
 
 // Package gamesight is a small client for the Gamesight APIs both apps use:
 // the Measurement API (POST /events) and the GDPR APIs
-// (/reporting/users/events, /reporting/users/touchpoints, /reporting/users/remove,
-// /games/{game_id}/do_not_track).
+// (/reporting/users/events, /reporting/users/touchpoints, /reporting/users/remove).
 //
 // Reference: https://docs.gamesight.io/reference/gdpr-apis and
 // https://docs.gamesight.io/reference/measurement-api-events
@@ -26,7 +25,7 @@ import (
 const (
 	// DefaultReportingURL serves the GDPR data access and removal endpoints.
 	DefaultReportingURL = "https://api.marketing.gamesight.io"
-	// DefaultIngestURL serves /events and do_not_track.
+	// DefaultIngestURL serves /events.
 	DefaultIngestURL = "https://api.ingest.marketing.gamesight.io"
 
 	reportingAPIVersion = "2.0.0"
@@ -119,7 +118,8 @@ func IsRetryable(err error) bool {
 
 // RemoveUser asks Gamesight to delete all data for a user in a game.
 // Gamesight queues the removal and answers 204; the purge finishes later.
-// A 404 is treated as success, so repeating a deletion is safe.
+// Gamesight does not document the answer for a user it doesn't know; a 404 is
+// treated as success, so repeating a deletion is safe either way.
 func (c *Client) RemoveUser(ctx context.Context, gdprKey string, gameID int, userID string) error {
 	u := c.reportingURL + "/reporting/users/remove?" + userQuery(gameID, userID)
 	_, err := c.do(ctx, "remove user", http.MethodDelete, u, gdprKey, reportingAPIVersion, nil,
@@ -138,18 +138,6 @@ func (c *Client) UserEvents(ctx context.Context, gdprKey string, gameID int, use
 func (c *Client) UserTouchpoints(ctx context.Context, gdprKey string, gameID int, userID string) ([]byte, error) {
 	u := c.reportingURL + "/reporting/users/touchpoints?" + userQuery(gameID, userID)
 	return c.do(ctx, "user touchpoints", http.MethodGet, u, gdprKey, reportingAPIVersion, nil, http.StatusOK)
-}
-
-// DoNotTrack adds users to the game's Do Not Track list (a full opt-out).
-// Gamesight documents no API to remove a user from the list.
-func (c *Client) DoNotTrack(ctx context.Context, gdprKey string, gameID int, userIDs []string) error {
-	body, err := json.Marshal(map[string]any{"user_ids": userIDs})
-	if err != nil {
-		return err
-	}
-	u := fmt.Sprintf("%s/games/%d/do_not_track", c.ingestURL, gameID)
-	_, err = c.do(ctx, "do not track", http.MethodPut, u, gdprKey, ingestAPIVersion, body, http.StatusOK)
-	return err
 }
 
 // Event is a Measurement API event. Only the fields this template sends are modelled.

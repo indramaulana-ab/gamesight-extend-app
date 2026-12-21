@@ -141,27 +141,6 @@ func TestCancelledContextStopsRetries(t *testing.T) {
 	}
 }
 
-func TestDoNotTrack(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPut || r.URL.Path != "/games/7/do_not_track" {
-			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
-		}
-		var body struct {
-			UserIDs []string `json:"user_ids"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		if len(body.UserIDs) != 1 || body.UserIDs[0] != "u-1" {
-			t.Errorf("unexpected body %+v", body)
-		}
-		_, _ = w.Write([]byte(`{"success":true}`))
-	}))
-	defer srv.Close()
-
-	if err := newTestClient(srv).DoNotTrack(context.Background(), "k", 7, []string{"u-1"}); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 func TestSendEvent(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/events" || r.Header.Get("X-Api-Version") != ingestAPIVersion {

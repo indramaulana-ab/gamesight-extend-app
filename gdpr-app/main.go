@@ -1,8 +1,8 @@
 // Copyright (c) 2026 AccelByte Inc. All Rights Reserved.
 // This program is made available under the terms of the MIT License.
 
-// Command gdpr-app is an AGS Extend app that AGS GDPR calls to export, delete
-// and restrict a player's Gamesight data.
+// Command gdpr-app is an AGS Extend app that AGS GDPR calls to export and
+// delete a player's Gamesight data.
 package main
 
 import (
@@ -22,6 +22,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	prometheusCollectors "github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
 	"google.golang.org/grpc/health/grpc_health_v1"
@@ -32,14 +33,17 @@ import (
 	"github.com/AccelByte/gamesight-extend-app/pkg/gamesight"
 )
 
+// Extend runs the app with gRPC on 6565 and Prometheus on 8080. GRPC_PORT and
+// METRICS_PORT override them for a local run next to other services.
 const (
-	grpcPort    = 6565 // Extend app gRPC port
-	metricsPort = 8080 // Extend app Prometheus port
+	defaultGRPCPort    = "6565"
+	defaultMetricsPort = "8080"
 )
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel(config.Env("LOG_LEVEL", "info"))}))
 	slog.SetDefault(log)
+	quietSDKLogs()
 
 	if err := run(log); err != nil {
 		log.Error("gdpr-app stopped", "error", err)
@@ -71,8 +75,10 @@ func run(log *slog.Logger) error {
 		prometheusGrpc.DefaultServerMetrics,
 	)
 	prometheusGrpc.Register(srv)
+	grpcPort := config.Env("GRPC_PORT", defaultGRPCPort)
+	metricsPort := config.Env("METRICS_PORT", defaultMetricsPort)
 	metrics := &http.Server{
-		Addr:              fmt.Sprintf(":%d", metricsPort),
+		Addr:              ":" + metricsPort,
 		Handler:           promhttp.HandlerFor(registry, promhttp.HandlerOpts{}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -82,7 +88,7 @@ func run(log *slog.Logger) error {
 		}
 	}()
 
-	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", grpcPort))
+	lis, err := net.Listen("tcp", ":"+grpcPort)
 	if err != nil {
 		return err
 	}
@@ -107,9 +113,11 @@ func run(log *slog.Logger) error {
 // newGRPCServer wires the handlers into the GDPR SDK's gRPC service, plus the
 // health and reflection services Extend expects.
 //
-// No auth interceptor: AGS GDPR does not send a token to registered services.
-// Per the GDPR dynamic service registration spec, an Extend app is protected by
-// the Extend platform's network isolation and mTLS instead.
+// No auth interceptor yet. For an EXTEND registration, AGS GDPR sends a
+// delegate token for the app's namespace in the "authorization" metadata; for a
+// SERVICE registration it sends none. The app does not check that token: it
+// relies on the Extend platform's network isolation, so it must never be
+// exposed outside the cluster.
 func newGRPCServer(h *handler.Handler) *grpc.Server {
 	srv := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(prometheusGrpc.UnaryServerInterceptor),
@@ -118,11 +126,22 @@ func newGRPCServer(h *handler.Handler) *grpc.Server {
 	sdk.SetDataDeletionHandler(h.DataDeletion)
 	sdk.SetDataGenerationHandler(h.DataGeneration)
 	sdk.SetDataRestrictionHandler(h.DataRestriction)
+	sdk.SetPlatformAccountClosureHandler(h.PlatformAccountClosure)
 	sdk.RegisterGRPC(srv)
 
 	grpc_health_v1.RegisterHealthServer(srv, health.NewServer())
 	reflection.Register(srv)
 	return srv
+}
+
+// quietSDKLogs keeps the GDPR SDK's own logrus output to warnings and errors,
+// as JSON. At INFO the SDK logs every call with the player's user ID, which this
+// app keeps out of its logs. Its error lines carry this app's messages, which
+// name the namespace only.
+func quietSDKLogs() {
+	logrus.SetLevel(logrus.WarnLevel)
+	logrus.SetFormatter(&logrus.JSONFormatter{})
+	logrus.SetOutput(os.Stdout)
 }
 
 func logLevel(s string) slog.Level {
