@@ -62,7 +62,15 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return errors.New("GAMESIGHT_SEND_WITHOUT_PLATFORM must be true or false")
 	}
-	settings, err := pipe.ParseSettings(os.Getenv("GAMESIGHT_EVENT_MAPPING"), os.Getenv("GAMESIGHT_DISABLED_PLATFORMS"), sendWithoutPlatform)
+	if _, set := os.LookupEnv("GAMESIGHT_EVENT_MAPPING"); set {
+		return errors.New("GAMESIGHT_EVENT_MAPPING is no longer used: only logins are forwarded, set GAMESIGHT_LOGIN_EVENT_TYPE and GAMESIGHT_REGISTRATION_EVENT_TYPE instead")
+	}
+	settings, err := pipe.ParseSettings(
+		config.Env("GAMESIGHT_LOGIN_EVENT_TYPE", "login"),
+		registrationType(),
+		os.Getenv("GAMESIGHT_DISABLED_PLATFORMS"),
+		sendWithoutPlatform,
+	)
 	if err != nil {
 		return fmt.Errorf("invalid configuration: %w", err)
 	}
@@ -83,18 +91,18 @@ func run(log *slog.Logger) error {
 
 	events := prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "gamesight_events_total",
-		Help: "AGS events handled, by event kind and outcome (sent, skipped_*, dropped_rejected, failed_retryable).",
-	}, []string{"kind", "outcome"})
+		Help: "AGS login events handled, by AGS event kind, Gamesight event (none when nothing was sent) and outcome (sent, skipped_*, registration_rejected, dropped_rejected, failed_retryable).",
+	}, []string{"kind", "event", "outcome"})
 
 	client := gamesight.New(gamesight.Options{
 		ReportingURL: config.Env("GAMESIGHT_REPORTING_URL", ""),
 		IngestURL:    config.Env("GAMESIGHT_INGEST_URL", ""),
 	})
 	forwarder := pipe.NewForwarder(settings, namespaces, consent, client, log)
-	forwarder.Observe = func(kind, outcome string) { events.WithLabelValues(kind, outcome).Inc() }
+	forwarder.Observe = func(kind, event, outcome string) { events.WithLabelValues(kind, event, outcome).Inc() }
 
 	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(prometheusGrpc.UnaryServerInterceptor))
-	service.Register(srv, forwarder, settings.Mapping)
+	service.Register(srv, forwarder)
 	grpc_health_v1.RegisterHealthServer(srv, health.NewServer())
 	reflection.Register(srv)
 	prometheusGrpc.Register(srv)
@@ -123,7 +131,8 @@ func run(log *slog.Logger) error {
 	}
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.Serve(lis) }()
-	log.Info("event-handler started", "namespaces", namespaces.Names(), "mapping", settings.Mapping, "grpcPort", grpcPort)
+	log.Info("event-handler started", "namespaces", namespaces.Names(),
+		"loginEvent", settings.LoginType, "registrationEvent", settings.RegistrationType, "grpcPort", grpcPort)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -137,4 +146,13 @@ func run(log *slog.Logger) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	return metrics.Shutdown(shutdownCtx)
+}
+
+// registrationType reads GAMESIGHT_REGISTRATION_EVENT_TYPE. Unset means the
+// default "registration"; set to an empty value, registration is turned off.
+func registrationType() string {
+	if v, ok := os.LookupEnv("GAMESIGHT_REGISTRATION_EVENT_TYPE"); ok {
+		return v
+	}
+	return "registration"
 }

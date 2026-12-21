@@ -15,8 +15,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	pb "github.com/AccelByte/gamesight-extend-app/event-handler/pkg/pb/iam/account/v1"
 	"github.com/AccelByte/gamesight-extend-app/event-handler/internal/pipe"
+	pb "github.com/AccelByte/gamesight-extend-app/event-handler/pkg/pb/iam/account/v1"
 )
 
 type recorder struct {
@@ -29,11 +29,11 @@ func (r *recorder) Handle(_ context.Context, in pipe.Incoming) error {
 	return r.err
 }
 
-func dial(t *testing.T, h Handler, mapping map[string]string) *grpc.ClientConn {
+func dial(t *testing.T, h Handler) *grpc.ClientConn {
 	t.Helper()
 	lis := bufconn.Listen(1 << 20)
 	s := grpc.NewServer()
-	Register(s, h, mapping)
+	Register(s, h)
 	go func() { _ = s.Serve(lis) }()
 	t.Cleanup(s.Stop)
 	conn, err := grpc.NewClient("passthrough:///bufnet",
@@ -48,36 +48,82 @@ func dial(t *testing.T, h Handler, mapping map[string]string) *grpc.ClientConn {
 
 func TestLoggedIn_MapsFields(t *testing.T) {
 	r := &recorder{}
-	conn := dial(t, r, map[string]string{pipe.KindUserLoggedIn: "login"})
+	conn := dial(t, r)
 
 	_, err := pb.NewUserAuthenticationUserLoggedInServiceClient(conn).OnMessage(context.Background(), &pb.UserLoggedIn{
-		Id: "evt-1", Namespace: "studioa-game1", UserId: "u1", Timestamp: "2026-11-06T00:00:00Z",
+		Id: "evt-1", Namespace: "studioa-game1", UserId: "game-u1", Timestamp: "2026-11-06T00:00:00Z",
 		Payload: &pb.AnonymousSchema19{
-			UserAccount:        &pb.UserAccount{Country: "ID"},
+			UserAccount:        &pb.UserAccount{UserId: "game-u1", Country: "US"},
 			UserAuthentication: &pb.UserAuthentication{PlatformId: "steam"},
+			LoginLocation:      &pb.LoginLocation{Country: "ID", City: "Jakarta"},
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := pipe.Incoming{Kind: pipe.KindUserLoggedIn, EventID: "evt-1", Namespace: "studioa-game1", UserID: "u1",
+	want := pipe.Incoming{Kind: pipe.KindUserLoggedIn, EventID: "evt-1", Namespace: "studioa-game1", UserID: "game-u1",
 		Timestamp: "2026-11-06T00:00:00Z", PlatformID: "steam", Country: "ID"}
 	if len(r.got) != 1 || r.got[0] != want {
 		t.Fatalf("got %+v, want %+v", r.got, want)
 	}
 }
 
-func TestOnlyMappedKindsAreRegistered(t *testing.T) {
-	conn := dial(t, &recorder{}, map[string]string{pipe.KindUserLoggedIn: "login"})
+func TestLoggedIn_RefreshAndCountryFallback(t *testing.T) {
+	r := &recorder{}
+	conn := dial(t, r)
+
+	_, err := pb.NewUserAuthenticationUserLoggedInServiceClient(conn).OnMessage(context.Background(), &pb.UserLoggedIn{
+		Id: "evt-2", Namespace: "studioa-game1", UserId: "game-u1",
+		Payload: &pb.AnonymousSchema19{
+			UserAccount:        &pb.UserAccount{Country: "US"},
+			UserAuthentication: &pb.UserAuthentication{Refresh: true},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.got) != 1 || !r.got[0].Refresh || r.got[0].Country != "US" {
+		t.Fatalf("got %+v", r.got)
+	}
+}
+
+func TestThirdPartyLoggedIn_MapsFields(t *testing.T) {
+	r := &recorder{}
+	conn := dial(t, r)
+
+	_, err := pb.NewUserAuthenticationUserThirdPartyLoggedInServiceClient(conn).OnMessage(context.Background(), &pb.UserThirdPartyLoggedIn{
+		Id: "evt-3", Namespace: "studioa-game2", UserId: "game-u2", Timestamp: "2026-11-06T00:00:00Z",
+		Payload: &pb.AnonymousSchema21{
+			UserAuthentication: &pb.UserAuthentication{PlatformId: "epicgames"},
+			LoginLocation:      &pb.LoginLocation{Country: "SG"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := pipe.Incoming{Kind: pipe.KindUserThirdPartyLoggedIn, EventID: "evt-3", Namespace: "studioa-game2", UserID: "game-u2",
+		Timestamp: "2026-11-06T00:00:00Z", PlatformID: "epicgames", Country: "SG"}
+	if len(r.got) != 1 || r.got[0] != want {
+		t.Fatalf("got %+v, want %+v", r.got, want)
+	}
+}
+
+func TestAccountCreatedIsNotServed(t *testing.T) {
+	// D8: registration comes from logins, so the account-created topics are not subscribed.
+	conn := dial(t, &recorder{})
 	_, err := pb.NewUserAccountUserAccountCreatedServiceClient(conn).OnMessage(context.Background(), &pb.UserAccountCreated{})
 	if status.Code(err) != codes.Unimplemented {
-		t.Fatalf("an unmapped event kind must not be served, got %v", err)
+		t.Fatalf("userAccountCreated must not be served, got %v", err)
+	}
+	_, err = pb.NewUserAccountGameUserAccountCreatedServiceClient(conn).OnMessage(context.Background(), &pb.GameUserAccountCreated{})
+	if status.Code(err) != codes.Unimplemented {
+		t.Fatalf("gameUserAccountCreated must not be served, got %v", err)
 	}
 }
 
 func TestRetryableErrorBecomesUnavailable(t *testing.T) {
-	conn := dial(t, &recorder{err: errors.New("gamesight 503")}, map[string]string{pipe.KindUserAccountCreated: "registration"})
-	_, err := pb.NewUserAccountUserAccountCreatedServiceClient(conn).OnMessage(context.Background(), &pb.UserAccountCreated{Id: "e"})
+	conn := dial(t, &recorder{err: errors.New("gamesight 503")})
+	_, err := pb.NewUserAuthenticationUserLoggedInServiceClient(conn).OnMessage(context.Background(), &pb.UserLoggedIn{Id: "e"})
 	if status.Code(err) != codes.Unavailable {
 		t.Fatalf("got %v", err)
 	}

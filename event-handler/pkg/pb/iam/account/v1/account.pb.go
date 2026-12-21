@@ -2825,6 +2825,7 @@ type AnonymousSchema19 struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	UserAccount        *UserAccount           `protobuf:"bytes,1,opt,name=user_account,json=userAccount,proto3" json:"user_account,omitempty"`
 	UserAuthentication *UserAuthentication    `protobuf:"bytes,2,opt,name=user_authentication,json=userAuthentication,proto3" json:"user_authentication,omitempty"`
+	LoginLocation      *LoginLocation         `protobuf:"bytes,3,opt,name=login_location,json=loginLocation,proto3" json:"login_location,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -2869,6 +2870,13 @@ func (x *AnonymousSchema19) GetUserAccount() *UserAccount {
 func (x *AnonymousSchema19) GetUserAuthentication() *UserAuthentication {
 	if x != nil {
 		return x.UserAuthentication
+	}
+	return nil
+}
+
+func (x *AnonymousSchema19) GetLoginLocation() *LoginLocation {
+	if x != nil {
+		return x.LoginLocation
 	}
 	return nil
 }
@@ -2931,6 +2939,7 @@ type AnonymousSchema21 struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	UserAccount        *UserAccount           `protobuf:"bytes,1,opt,name=user_account,json=userAccount,proto3" json:"user_account,omitempty"`
 	UserAuthentication *UserAuthentication    `protobuf:"bytes,2,opt,name=user_authentication,json=userAuthentication,proto3" json:"user_authentication,omitempty"`
+	LoginLocation      *LoginLocation         `protobuf:"bytes,3,opt,name=login_location,json=loginLocation,proto3" json:"login_location,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -2975,6 +2984,13 @@ func (x *AnonymousSchema21) GetUserAccount() *UserAccount {
 func (x *AnonymousSchema21) GetUserAuthentication() *UserAuthentication {
 	if x != nil {
 		return x.UserAuthentication
+	}
+	return nil
+}
+
+func (x *AnonymousSchema21) GetLoginLocation() *LoginLocation {
+	if x != nil {
+		return x.LoginLocation
 	}
 	return nil
 }
@@ -12273,6 +12289,70 @@ func (*UserFeatureBanPublish_Variant5) isUserFeatureBanPublish_Payload() {}
 
 func (*UserFeatureBanPublish_Variant6) isUserFeatureBanPublish_Payload() {}
 
+// path: #/components/schemas/loginLocation
+// Added from the current IAM AsyncAPI schema, with the same field numbers as
+// the Extend Kafka-to-gRPC bridge. IAM resolves it from the login IP. Kept at
+// the end of the messages so the generated code of the others is unchanged.
+type LoginLocation struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Country       string                 `protobuf:"bytes,1,opt,name=country,proto3" json:"country,omitempty"`
+	State         string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	City          string                 `protobuf:"bytes,3,opt,name=city,proto3" json:"city,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginLocation) Reset() {
+	*x = LoginLocation{}
+	mi := &file_accelbyte_asyncapi_iam_account_v1_account_proto_msgTypes[157]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginLocation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginLocation) ProtoMessage() {}
+
+func (x *LoginLocation) ProtoReflect() protoreflect.Message {
+	mi := &file_accelbyte_asyncapi_iam_account_v1_account_proto_msgTypes[157]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginLocation.ProtoReflect.Descriptor instead.
+func (*LoginLocation) Descriptor() ([]byte, []int) {
+	return file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDescGZIP(), []int{157}
+}
+
+func (x *LoginLocation) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *LoginLocation) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *LoginLocation) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
 var File_accelbyte_asyncapi_iam_account_v1_account_proto protoreflect.FileDescriptor
 
 const file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDesc = "" +
@@ -12494,16 +12574,18 @@ const file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDesc = "" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12\x17\n" +
 	"\auser_id\x18\x03 \x01(\tR\x06userId\"w\n" +
 	"!UserAccountTypeChangedPayloadData\x12R\n" +
-	"\fuser_account\x18\x01 \x01(\v2/.accelbyte.iam.account.v1.UserAccountTypeChangeR\vuserAccount\"\xbc\x01\n" +
+	"\fuser_account\x18\x01 \x01(\v2/.accelbyte.iam.account.v1.UserAccountTypeChangeR\vuserAccount\"\x8c\x02\n" +
 	"\x11AnonymousSchema19\x12H\n" +
 	"\fuser_account\x18\x01 \x01(\v2%.accelbyte.iam.account.v1.UserAccountR\vuserAccount\x12]\n" +
-	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\"\xbc\x01\n" +
+	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\x12N\n" +
+	"\x0elogin_location\x18\x03 \x01(\v2'.accelbyte.iam.account.v1.LoginLocationR\rloginLocation\"\xbc\x01\n" +
 	"\x11AnonymousSchema20\x12H\n" +
 	"\fuser_account\x18\x01 \x01(\v2%.accelbyte.iam.account.v1.UserAccountR\vuserAccount\x12]\n" +
-	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\"\xbc\x01\n" +
+	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\"\x8c\x02\n" +
 	"\x11AnonymousSchema21\x12H\n" +
 	"\fuser_account\x18\x01 \x01(\v2%.accelbyte.iam.account.v1.UserAccountR\vuserAccount\x12]\n" +
-	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\"\xd8\x01\n" +
+	"\x13user_authentication\x18\x02 \x01(\v2,.accelbyte.iam.account.v1.UserAuthenticationR\x12userAuthentication\x12N\n" +
+	"\x0elogin_location\x18\x03 \x01(\v2'.accelbyte.iam.account.v1.LoginLocationR\rloginLocation\"\xd8\x01\n" +
 	"\x1aUserLoginFailedPayloadData\x12H\n" +
 	"\fuser_account\x18\x01 \x01(\v2%.accelbyte.iam.account.v1.UserAccountR\vuserAccount\x12p\n" +
 	"\x1auser_authentication_failed\x18\x02 \x01(\v22.accelbyte.iam.account.v1.UserAuthenticationFailedR\x18userAuthenticationFailed\"\xe2\x01\n" +
@@ -13288,7 +13370,11 @@ const file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDesc = "" +
 	"\bvariant4\x18\x05 \x01(\v26.accelbyte.iam.account.v1.OrderAndPaymentBannedMessageH\x00R\bvariant4\x12P\n" +
 	"\bvariant5\x18\x06 \x01(\v22.accelbyte.iam.account.v1.MatchmakingBannedMessageH\x00R\bvariant5\x12T\n" +
 	"\bvariant6\x18\a \x01(\v26.accelbyte.iam.account.v1.UgcCreateUpdateBannedMessageH\x00R\bvariant6B\t\n" +
-	"\apayload2y\n" +
+	"\apayload\"S\n" +
+	"\rLoginLocation\x12\x18\n" +
+	"\acountry\x18\x01 \x01(\tR\acountry\x12\x14\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\x12\x12\n" +
+	"\x04city\x18\x03 \x01(\tR\x04city2y\n" +
 	"$UserAccountUserAccountCreatedService\x12Q\n" +
 	"\tOnMessage\x12,.accelbyte.iam.account.v1.UserAccountCreated\x1a\x16.google.protobuf.Empty2y\n" +
 	"$UserAccountUserAccountDeletedService\x12Q\n" +
@@ -13387,7 +13473,7 @@ func file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDescGZIP() []byte {
 	return file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDescData
 }
 
-var file_accelbyte_asyncapi_iam_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 157)
+var file_accelbyte_asyncapi_iam_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 158)
 var file_accelbyte_asyncapi_iam_account_v1_account_proto_goTypes = []any{
 	(*Event)(nil),                                        // 0: accelbyte.iam.account.v1.Event
 	(*Permissions)(nil),                                  // 1: accelbyte.iam.account.v1.Permissions
@@ -13546,7 +13632,8 @@ var file_accelbyte_asyncapi_iam_account_v1_account_proto_goTypes = []any{
 	(*UserRolesPublish)(nil),                             // 154: accelbyte.iam.account.v1.UserRolesPublish
 	(*CountryAgeRestrictionPublish)(nil),                 // 155: accelbyte.iam.account.v1.CountryAgeRestrictionPublish
 	(*UserFeatureBanPublish)(nil),                        // 156: accelbyte.iam.account.v1.UserFeatureBanPublish
-	(*emptypb.Empty)(nil),                                // 157: google.protobuf.Empty
+	(*LoginLocation)(nil),                                // 157: accelbyte.iam.account.v1.LoginLocation
+	(*emptypb.Empty)(nil),                                // 158: google.protobuf.Empty
 }
 var file_accelbyte_asyncapi_iam_account_v1_account_proto_depIdxs = []int32{
 	5,   // 0: accelbyte.iam.account.v1.UserTestAccount.game_data:type_name -> accelbyte.iam.account.v1.UserTestAccountGameDataItem
@@ -13582,255 +13669,257 @@ var file_accelbyte_asyncapi_iam_account_v1_account_proto_depIdxs = []int32{
 	23,  // 30: accelbyte.iam.account.v1.UserAccountTypeChangedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserAccountTypeChange
 	4,   // 31: accelbyte.iam.account.v1.AnonymousSchema19.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
 	2,   // 32: accelbyte.iam.account.v1.AnonymousSchema19.user_authentication:type_name -> accelbyte.iam.account.v1.UserAuthentication
-	4,   // 33: accelbyte.iam.account.v1.AnonymousSchema20.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
-	2,   // 34: accelbyte.iam.account.v1.AnonymousSchema20.user_authentication:type_name -> accelbyte.iam.account.v1.UserAuthentication
-	4,   // 35: accelbyte.iam.account.v1.AnonymousSchema21.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
-	2,   // 36: accelbyte.iam.account.v1.AnonymousSchema21.user_authentication:type_name -> accelbyte.iam.account.v1.UserAuthentication
-	4,   // 37: accelbyte.iam.account.v1.UserLoginFailedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
-	3,   // 38: accelbyte.iam.account.v1.UserLoginFailedPayloadData.user_authentication_failed:type_name -> accelbyte.iam.account.v1.UserAuthenticationFailed
-	4,   // 39: accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
-	3,   // 40: accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData.user_authentication_failed:type_name -> accelbyte.iam.account.v1.UserAuthenticationFailed
-	6,   // 41: accelbyte.iam.account.v1.AnonymousSchema24.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 42: accelbyte.iam.account.v1.AnonymousSchema24.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 43: accelbyte.iam.account.v1.AnonymousSchema25.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 44: accelbyte.iam.account.v1.AnonymousSchema25.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 45: accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 46: accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 47: accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 48: accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 49: accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 50: accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 51: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	11,  // 52: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
-	6,   // 53: accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	1,   // 54: accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData.permissions:type_name -> accelbyte.iam.account.v1.Permissions
-	6,   // 55: accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	1,   // 56: accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData.permissions:type_name -> accelbyte.iam.account.v1.Permissions
-	6,   // 57: accelbyte.iam.account.v1.UserRolesCreatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	12,  // 58: accelbyte.iam.account.v1.UserRolesCreatedPayloadData.roles:type_name -> accelbyte.iam.account.v1.Role
-	6,   // 59: accelbyte.iam.account.v1.UserRolesDeletedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
-	13,  // 60: accelbyte.iam.account.v1.CountryAgeRestrictionCreatedPayloadData.country_age_restriction:type_name -> accelbyte.iam.account.v1.CountryAgeRestriction
-	13,  // 61: accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedPayloadData.country_age_restriction:type_name -> accelbyte.iam.account.v1.CountryAgeRestriction
-	16,  // 62: accelbyte.iam.account.v1.ChatAllBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 63: accelbyte.iam.account.v1.ChatSendBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 64: accelbyte.iam.account.v1.LeaderboardBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 65: accelbyte.iam.account.v1.StatisticsBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 66: accelbyte.iam.account.v1.OrderAndPaymentBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 67: accelbyte.iam.account.v1.MatchmakingBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	16,  // 68: accelbyte.iam.account.v1.UgcCreateUpdateBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
-	17,  // 69: accelbyte.iam.account.v1.GdprRequestDataDeletionResponsePayloadData.deletion_gdpr:type_name -> accelbyte.iam.account.v1.DeletionGDPR
-	24,  // 70: accelbyte.iam.account.v1.UserAccountCreated.payload:type_name -> accelbyte.iam.account.v1.UserAccountCreatedPayloadData
-	25,  // 71: accelbyte.iam.account.v1.UserAccountDeleted.payload:type_name -> accelbyte.iam.account.v1.UserAccountDeletedPayloadData
-	26,  // 72: accelbyte.iam.account.v1.UserAccountEnabled.payload:type_name -> accelbyte.iam.account.v1.UserAccountEnabledPayloadData
-	27,  // 73: accelbyte.iam.account.v1.UserAccountDisabled.payload:type_name -> accelbyte.iam.account.v1.UserAccountDisabledPayloadData
-	28,  // 74: accelbyte.iam.account.v1.UserAccountEmailUpdated.payload:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdatedPayloadData
-	29,  // 75: accelbyte.iam.account.v1.UserAccountPasswordUpdated.payload:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdatedPayloadData
-	30,  // 76: accelbyte.iam.account.v1.UserAccountBanned.payload:type_name -> accelbyte.iam.account.v1.UserAccountBannedPayloadData
-	31,  // 77: accelbyte.iam.account.v1.UserAccountUnbanned.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnbannedPayloadData
-	32,  // 78: accelbyte.iam.account.v1.UserAccountVerified.payload:type_name -> accelbyte.iam.account.v1.UserAccountVerifiedPayloadData
-	33,  // 79: accelbyte.iam.account.v1.UserAccountLinked.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema12
-	34,  // 80: accelbyte.iam.account.v1.UserAccountUnlinked.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema13
-	35,  // 81: accelbyte.iam.account.v1.UserAccountUpgraded.payload:type_name -> accelbyte.iam.account.v1.UserAccountUpgradedPayloadData
-	36,  // 82: accelbyte.iam.account.v1.GameUserAccountCreated.payload:type_name -> accelbyte.iam.account.v1.GameUserAccountCreatedPayloadData
-	37,  // 83: accelbyte.iam.account.v1.GameUserCreated.payload:type_name -> accelbyte.iam.account.v1.GameUserCreatedPayloadData
-	38,  // 84: accelbyte.iam.account.v1.ThirdPartyAccountCreated.payload:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreatedPayloadData
-	39,  // 85: accelbyte.iam.account.v1.UserAccountTypeChanged.payload:type_name -> accelbyte.iam.account.v1.UserAccountTypeChangedPayloadData
-	40,  // 86: accelbyte.iam.account.v1.UserLoggedIn.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema19
-	41,  // 87: accelbyte.iam.account.v1.UserLoggedOut.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema20
-	42,  // 88: accelbyte.iam.account.v1.UserThirdPartyLoggedIn.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema21
-	43,  // 89: accelbyte.iam.account.v1.UserLoginFailed.payload:type_name -> accelbyte.iam.account.v1.UserLoginFailedPayloadData
-	44,  // 90: accelbyte.iam.account.v1.UserThirdPartyLoginFailed.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData
-	45,  // 91: accelbyte.iam.account.v1.UserInformationCreated.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema24
-	46,  // 92: accelbyte.iam.account.v1.UserInformationDisplayNameUpdated.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema25
-	47,  // 93: accelbyte.iam.account.v1.UserInformationCountryUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData
-	48,  // 94: accelbyte.iam.account.v1.UserInformationLanguageUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData
-	49,  // 95: accelbyte.iam.account.v1.UserInformationUsernameUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData
-	50,  // 96: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData
-	51,  // 97: accelbyte.iam.account.v1.UserPermissionCreated.payload:type_name -> accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData
-	52,  // 98: accelbyte.iam.account.v1.UserPermissionDeleted.payload:type_name -> accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData
-	53,  // 99: accelbyte.iam.account.v1.UserRoleCreated.payload:type_name -> accelbyte.iam.account.v1.UserRolesCreatedPayloadData
-	54,  // 100: accelbyte.iam.account.v1.UserRoleDeleted.payload:type_name -> accelbyte.iam.account.v1.UserRolesDeletedPayloadData
-	55,  // 101: accelbyte.iam.account.v1.CountryAgeRestrictionCreated.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreatedPayloadData
-	56,  // 102: accelbyte.iam.account.v1.CountryAgeRestrictionUpdated.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedPayloadData
-	57,  // 103: accelbyte.iam.account.v1.ChatAllBanned.payload:type_name -> accelbyte.iam.account.v1.ChatAllBannedPayloadData
-	58,  // 104: accelbyte.iam.account.v1.ChatSendBanned.payload:type_name -> accelbyte.iam.account.v1.ChatSendBannedPayloadData
-	59,  // 105: accelbyte.iam.account.v1.LeaderboardBanned.payload:type_name -> accelbyte.iam.account.v1.LeaderboardBannedPayloadData
-	60,  // 106: accelbyte.iam.account.v1.StatisticsBanned.payload:type_name -> accelbyte.iam.account.v1.StatisticsBannedPayloadData
-	61,  // 107: accelbyte.iam.account.v1.OrderAndPaymentBanned.payload:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBannedPayloadData
-	62,  // 108: accelbyte.iam.account.v1.MatchmakingBanned.payload:type_name -> accelbyte.iam.account.v1.MatchmakingBannedPayloadData
-	63,  // 109: accelbyte.iam.account.v1.UgcCreateUpdateBanned.payload:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBannedPayloadData
-	64,  // 110: accelbyte.iam.account.v1.UserDisconnectRequested.payload:type_name -> accelbyte.iam.account.v1.UserDisconnectRequestedPayloadData
-	65,  // 111: accelbyte.iam.account.v1.GdprRequestDataDeletionResponse.payload:type_name -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponsePayloadData
-	66,  // 112: accelbyte.iam.account.v1.UserAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountCreated
-	67,  // 113: accelbyte.iam.account.v1.UserAccountDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountDeleted
-	68,  // 114: accelbyte.iam.account.v1.UserAccountEnabledMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountEnabled
-	69,  // 115: accelbyte.iam.account.v1.UserAccountDisabledMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountDisabled
-	70,  // 116: accelbyte.iam.account.v1.UserAccountEmailUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdated
-	71,  // 117: accelbyte.iam.account.v1.UserAccountPasswordUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdated
-	72,  // 118: accelbyte.iam.account.v1.UserAccountBannedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountBanned
-	73,  // 119: accelbyte.iam.account.v1.UserAccountUnbannedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnbanned
-	74,  // 120: accelbyte.iam.account.v1.UserAccountVerifiedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountVerified
-	75,  // 121: accelbyte.iam.account.v1.UserAccountLinkedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountLinked
-	76,  // 122: accelbyte.iam.account.v1.UserAccountUnlinkedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnlinked
-	77,  // 123: accelbyte.iam.account.v1.UserAccountUpgradedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUpgraded
-	78,  // 124: accelbyte.iam.account.v1.GameUserAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.GameUserAccountCreated
-	79,  // 125: accelbyte.iam.account.v1.GameUserCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.GameUserCreated
-	80,  // 126: accelbyte.iam.account.v1.ThirdPartyAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreated
-	81,  // 127: accelbyte.iam.account.v1.UserAccountTypeChangedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountTypeChanged
-	82,  // 128: accelbyte.iam.account.v1.UserLoggedInMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoggedIn
-	83,  // 129: accelbyte.iam.account.v1.UserLoggedOutMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoggedOut
-	84,  // 130: accelbyte.iam.account.v1.UserThirdPartyLoggedInMessage.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoggedIn
-	85,  // 131: accelbyte.iam.account.v1.UserLoginFailedMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoginFailed
-	86,  // 132: accelbyte.iam.account.v1.UserThirdPartyLoginFailedMessage.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailed
-	87,  // 133: accelbyte.iam.account.v1.UserInformationCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationCreated
-	88,  // 134: accelbyte.iam.account.v1.UserInformationDisplayNameUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdated
-	89,  // 135: accelbyte.iam.account.v1.UserInformationCountryUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdated
-	90,  // 136: accelbyte.iam.account.v1.UserInformationLanguageUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdated
-	91,  // 137: accelbyte.iam.account.v1.UserInformationUsernameUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdated
-	92,  // 138: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated
-	93,  // 139: accelbyte.iam.account.v1.UserPermissionsCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserPermissionCreated
-	94,  // 140: accelbyte.iam.account.v1.UserPermissionsDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserPermissionDeleted
-	95,  // 141: accelbyte.iam.account.v1.UserRolesCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserRoleCreated
-	96,  // 142: accelbyte.iam.account.v1.UserRolesDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserRoleDeleted
-	97,  // 143: accelbyte.iam.account.v1.CountryAgeRestrictionCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreated
-	98,  // 144: accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdated
-	99,  // 145: accelbyte.iam.account.v1.ChatAllBannedMessage.payload:type_name -> accelbyte.iam.account.v1.ChatAllBanned
-	100, // 146: accelbyte.iam.account.v1.ChatSendBannedMessage.payload:type_name -> accelbyte.iam.account.v1.ChatSendBanned
-	101, // 147: accelbyte.iam.account.v1.LeaderboardBannedMessage.payload:type_name -> accelbyte.iam.account.v1.LeaderboardBanned
-	102, // 148: accelbyte.iam.account.v1.StatisticsBannedMessage.payload:type_name -> accelbyte.iam.account.v1.StatisticsBanned
-	103, // 149: accelbyte.iam.account.v1.OrderAndPaymentBannedMessage.payload:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBanned
-	104, // 150: accelbyte.iam.account.v1.MatchmakingBannedMessage.payload:type_name -> accelbyte.iam.account.v1.MatchmakingBanned
-	105, // 151: accelbyte.iam.account.v1.UgcCreateUpdateBannedMessage.payload:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBanned
-	106, // 152: accelbyte.iam.account.v1.UserDisconnectRequestedMessage.payload:type_name -> accelbyte.iam.account.v1.UserDisconnectRequested
-	107, // 153: accelbyte.iam.account.v1.GdprRequestDataDeletionResponseMessage.payload:type_name -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponse
-	108, // 154: accelbyte.iam.account.v1.UserAccountPublish.variant0:type_name -> accelbyte.iam.account.v1.UserAccountCreatedMessage
-	109, // 155: accelbyte.iam.account.v1.UserAccountPublish.variant1:type_name -> accelbyte.iam.account.v1.UserAccountDeletedMessage
-	110, // 156: accelbyte.iam.account.v1.UserAccountPublish.variant2:type_name -> accelbyte.iam.account.v1.UserAccountEnabledMessage
-	111, // 157: accelbyte.iam.account.v1.UserAccountPublish.variant3:type_name -> accelbyte.iam.account.v1.UserAccountDisabledMessage
-	112, // 158: accelbyte.iam.account.v1.UserAccountPublish.variant4:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdatedMessage
-	113, // 159: accelbyte.iam.account.v1.UserAccountPublish.variant5:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdatedMessage
-	114, // 160: accelbyte.iam.account.v1.UserAccountPublish.variant6:type_name -> accelbyte.iam.account.v1.UserAccountBannedMessage
-	115, // 161: accelbyte.iam.account.v1.UserAccountPublish.variant7:type_name -> accelbyte.iam.account.v1.UserAccountUnbannedMessage
-	116, // 162: accelbyte.iam.account.v1.UserAccountPublish.variant8:type_name -> accelbyte.iam.account.v1.UserAccountVerifiedMessage
-	117, // 163: accelbyte.iam.account.v1.UserAccountPublish.variant9:type_name -> accelbyte.iam.account.v1.UserAccountLinkedMessage
-	118, // 164: accelbyte.iam.account.v1.UserAccountPublish.variant10:type_name -> accelbyte.iam.account.v1.UserAccountUnlinkedMessage
-	119, // 165: accelbyte.iam.account.v1.UserAccountPublish.variant11:type_name -> accelbyte.iam.account.v1.UserAccountUpgradedMessage
-	120, // 166: accelbyte.iam.account.v1.UserAccountPublish.variant12:type_name -> accelbyte.iam.account.v1.GameUserAccountCreatedMessage
-	122, // 167: accelbyte.iam.account.v1.UserAccountPublish.variant13:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreatedMessage
-	123, // 168: accelbyte.iam.account.v1.UserAccountPublish.variant14:type_name -> accelbyte.iam.account.v1.UserAccountTypeChangedMessage
-	124, // 169: accelbyte.iam.account.v1.UserAuthenticationPublish.variant0:type_name -> accelbyte.iam.account.v1.UserLoggedInMessage
-	125, // 170: accelbyte.iam.account.v1.UserAuthenticationPublish.variant1:type_name -> accelbyte.iam.account.v1.UserLoggedOutMessage
-	126, // 171: accelbyte.iam.account.v1.UserAuthenticationPublish.variant2:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoggedInMessage
-	127, // 172: accelbyte.iam.account.v1.UserAuthenticationPublish.variant3:type_name -> accelbyte.iam.account.v1.UserLoginFailedMessage
-	128, // 173: accelbyte.iam.account.v1.UserAuthenticationPublish.variant4:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailedMessage
-	129, // 174: accelbyte.iam.account.v1.UserInformationPublish.variant0:type_name -> accelbyte.iam.account.v1.UserInformationCreatedMessage
-	130, // 175: accelbyte.iam.account.v1.UserInformationPublish.variant1:type_name -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdatedMessage
-	131, // 176: accelbyte.iam.account.v1.UserInformationPublish.variant2:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdatedMessage
-	132, // 177: accelbyte.iam.account.v1.UserInformationPublish.variant3:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdatedMessage
-	134, // 178: accelbyte.iam.account.v1.UserInformationPublish.variant4:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedMessage
-	133, // 179: accelbyte.iam.account.v1.UserInformationPublish.variant5:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdatedMessage
-	135, // 180: accelbyte.iam.account.v1.UserPermissionsPublish.variant0:type_name -> accelbyte.iam.account.v1.UserPermissionsCreatedMessage
-	136, // 181: accelbyte.iam.account.v1.UserPermissionsPublish.variant1:type_name -> accelbyte.iam.account.v1.UserPermissionsDeletedMessage
-	137, // 182: accelbyte.iam.account.v1.UserRolesPublish.variant0:type_name -> accelbyte.iam.account.v1.UserRolesCreatedMessage
-	138, // 183: accelbyte.iam.account.v1.UserRolesPublish.variant1:type_name -> accelbyte.iam.account.v1.UserRolesDeletedMessage
-	139, // 184: accelbyte.iam.account.v1.CountryAgeRestrictionPublish.variant0:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreatedMessage
-	140, // 185: accelbyte.iam.account.v1.CountryAgeRestrictionPublish.variant1:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedMessage
-	141, // 186: accelbyte.iam.account.v1.UserFeatureBanPublish.variant0:type_name -> accelbyte.iam.account.v1.ChatAllBannedMessage
-	142, // 187: accelbyte.iam.account.v1.UserFeatureBanPublish.variant1:type_name -> accelbyte.iam.account.v1.ChatSendBannedMessage
-	143, // 188: accelbyte.iam.account.v1.UserFeatureBanPublish.variant2:type_name -> accelbyte.iam.account.v1.LeaderboardBannedMessage
-	144, // 189: accelbyte.iam.account.v1.UserFeatureBanPublish.variant3:type_name -> accelbyte.iam.account.v1.StatisticsBannedMessage
-	145, // 190: accelbyte.iam.account.v1.UserFeatureBanPublish.variant4:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBannedMessage
-	146, // 191: accelbyte.iam.account.v1.UserFeatureBanPublish.variant5:type_name -> accelbyte.iam.account.v1.MatchmakingBannedMessage
-	147, // 192: accelbyte.iam.account.v1.UserFeatureBanPublish.variant6:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBannedMessage
-	66,  // 193: accelbyte.iam.account.v1.UserAccountUserAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountCreated
-	67,  // 194: accelbyte.iam.account.v1.UserAccountUserAccountDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountDeleted
-	68,  // 195: accelbyte.iam.account.v1.UserAccountUserAccountEnabledService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountEnabled
-	69,  // 196: accelbyte.iam.account.v1.UserAccountUserAccountDisabledService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountDisabled
-	70,  // 197: accelbyte.iam.account.v1.UserAccountUserAccountEmailUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountEmailUpdated
-	71,  // 198: accelbyte.iam.account.v1.UserAccountUserAccountPasswordUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountPasswordUpdated
-	72,  // 199: accelbyte.iam.account.v1.UserAccountUserAccountBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountBanned
-	73,  // 200: accelbyte.iam.account.v1.UserAccountUserAccountUnbannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUnbanned
-	74,  // 201: accelbyte.iam.account.v1.UserAccountUserAccountVerifiedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountVerified
-	75,  // 202: accelbyte.iam.account.v1.UserAccountUserAccountLinkedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountLinked
-	76,  // 203: accelbyte.iam.account.v1.UserAccountUserAccountUnlinkedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUnlinked
-	77,  // 204: accelbyte.iam.account.v1.UserAccountUserAccountUpgradedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUpgraded
-	78,  // 205: accelbyte.iam.account.v1.UserAccountGameUserAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.GameUserAccountCreated
-	80,  // 206: accelbyte.iam.account.v1.UserAccountThirdPartyAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.ThirdPartyAccountCreated
-	81,  // 207: accelbyte.iam.account.v1.UserAccountUserAccountTypeChangedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountTypeChanged
-	82,  // 208: accelbyte.iam.account.v1.UserAuthenticationUserLoggedInService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoggedIn
-	83,  // 209: accelbyte.iam.account.v1.UserAuthenticationUserLoggedOutService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoggedOut
-	84,  // 210: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoggedInService.OnMessage:input_type -> accelbyte.iam.account.v1.UserThirdPartyLoggedIn
-	85,  // 211: accelbyte.iam.account.v1.UserAuthenticationUserLoginFailedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoginFailed
-	86,  // 212: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoginFailedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserThirdPartyLoginFailed
-	87,  // 213: accelbyte.iam.account.v1.UserInformationUserInformationCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationCreated
-	88,  // 214: accelbyte.iam.account.v1.UserInformationUserInformationDisplayNameUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdated
-	89,  // 215: accelbyte.iam.account.v1.UserInformationUserInformationCountryUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationCountryUpdated
-	90,  // 216: accelbyte.iam.account.v1.UserInformationUserInformationLanguageUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationLanguageUpdated
-	92,  // 217: accelbyte.iam.account.v1.UserInformationUserInformationDateOfBirthUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated
-	91,  // 218: accelbyte.iam.account.v1.UserInformationUserInformationUsernameUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationUsernameUpdated
-	93,  // 219: accelbyte.iam.account.v1.UserPermissionsUserPermissionsCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserPermissionCreated
-	94,  // 220: accelbyte.iam.account.v1.UserPermissionsUserPermissionsDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserPermissionDeleted
-	95,  // 221: accelbyte.iam.account.v1.UserRolesUserRolesCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserRoleCreated
-	96,  // 222: accelbyte.iam.account.v1.UserRolesUserRolesDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserRoleDeleted
-	97,  // 223: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.CountryAgeRestrictionCreated
-	98,  // 224: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdated
-	79,  // 225: accelbyte.iam.account.v1.UserTranslationsGameUserCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.GameUserCreated
-	99,  // 226: accelbyte.iam.account.v1.UserFeatureBanChatAllBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.ChatAllBanned
-	100, // 227: accelbyte.iam.account.v1.UserFeatureBanChatSendBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.ChatSendBanned
-	101, // 228: accelbyte.iam.account.v1.UserFeatureBanLeaderboardBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.LeaderboardBanned
-	102, // 229: accelbyte.iam.account.v1.UserFeatureBanStatisticsBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.StatisticsBanned
-	103, // 230: accelbyte.iam.account.v1.UserFeatureBanOrderAndPaymentBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.OrderAndPaymentBanned
-	104, // 231: accelbyte.iam.account.v1.UserFeatureBanMatchmakingBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.MatchmakingBanned
-	105, // 232: accelbyte.iam.account.v1.UserFeatureBanUgcCreateUpdateBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UgcCreateUpdateBanned
-	106, // 233: accelbyte.iam.account.v1.LobbyUserDisconnectRequestedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserDisconnectRequested
-	107, // 234: accelbyte.iam.account.v1.DeletionAccountGdprGdprRequestDataDeletionResponseService.OnMessage:input_type -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponse
-	157, // 235: accelbyte.iam.account.v1.UserAccountUserAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 236: accelbyte.iam.account.v1.UserAccountUserAccountDeletedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 237: accelbyte.iam.account.v1.UserAccountUserAccountEnabledService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 238: accelbyte.iam.account.v1.UserAccountUserAccountDisabledService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 239: accelbyte.iam.account.v1.UserAccountUserAccountEmailUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 240: accelbyte.iam.account.v1.UserAccountUserAccountPasswordUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 241: accelbyte.iam.account.v1.UserAccountUserAccountBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 242: accelbyte.iam.account.v1.UserAccountUserAccountUnbannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 243: accelbyte.iam.account.v1.UserAccountUserAccountVerifiedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 244: accelbyte.iam.account.v1.UserAccountUserAccountLinkedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 245: accelbyte.iam.account.v1.UserAccountUserAccountUnlinkedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 246: accelbyte.iam.account.v1.UserAccountUserAccountUpgradedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 247: accelbyte.iam.account.v1.UserAccountGameUserAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 248: accelbyte.iam.account.v1.UserAccountThirdPartyAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 249: accelbyte.iam.account.v1.UserAccountUserAccountTypeChangedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 250: accelbyte.iam.account.v1.UserAuthenticationUserLoggedInService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 251: accelbyte.iam.account.v1.UserAuthenticationUserLoggedOutService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 252: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoggedInService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 253: accelbyte.iam.account.v1.UserAuthenticationUserLoginFailedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 254: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoginFailedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 255: accelbyte.iam.account.v1.UserInformationUserInformationCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 256: accelbyte.iam.account.v1.UserInformationUserInformationDisplayNameUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 257: accelbyte.iam.account.v1.UserInformationUserInformationCountryUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 258: accelbyte.iam.account.v1.UserInformationUserInformationLanguageUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 259: accelbyte.iam.account.v1.UserInformationUserInformationDateOfBirthUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 260: accelbyte.iam.account.v1.UserInformationUserInformationUsernameUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 261: accelbyte.iam.account.v1.UserPermissionsUserPermissionsCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 262: accelbyte.iam.account.v1.UserPermissionsUserPermissionsDeletedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 263: accelbyte.iam.account.v1.UserRolesUserRolesCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 264: accelbyte.iam.account.v1.UserRolesUserRolesDeletedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 265: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 266: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionUpdatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 267: accelbyte.iam.account.v1.UserTranslationsGameUserCreatedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 268: accelbyte.iam.account.v1.UserFeatureBanChatAllBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 269: accelbyte.iam.account.v1.UserFeatureBanChatSendBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 270: accelbyte.iam.account.v1.UserFeatureBanLeaderboardBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 271: accelbyte.iam.account.v1.UserFeatureBanStatisticsBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 272: accelbyte.iam.account.v1.UserFeatureBanOrderAndPaymentBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 273: accelbyte.iam.account.v1.UserFeatureBanMatchmakingBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 274: accelbyte.iam.account.v1.UserFeatureBanUgcCreateUpdateBannedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 275: accelbyte.iam.account.v1.LobbyUserDisconnectRequestedService.OnMessage:output_type -> google.protobuf.Empty
-	157, // 276: accelbyte.iam.account.v1.DeletionAccountGdprGdprRequestDataDeletionResponseService.OnMessage:output_type -> google.protobuf.Empty
-	235, // [235:277] is the sub-list for method output_type
-	193, // [193:235] is the sub-list for method input_type
-	193, // [193:193] is the sub-list for extension type_name
-	193, // [193:193] is the sub-list for extension extendee
-	0,   // [0:193] is the sub-list for field type_name
+	157, // 33: accelbyte.iam.account.v1.AnonymousSchema19.login_location:type_name -> accelbyte.iam.account.v1.LoginLocation
+	4,   // 34: accelbyte.iam.account.v1.AnonymousSchema20.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
+	2,   // 35: accelbyte.iam.account.v1.AnonymousSchema20.user_authentication:type_name -> accelbyte.iam.account.v1.UserAuthentication
+	4,   // 36: accelbyte.iam.account.v1.AnonymousSchema21.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
+	2,   // 37: accelbyte.iam.account.v1.AnonymousSchema21.user_authentication:type_name -> accelbyte.iam.account.v1.UserAuthentication
+	157, // 38: accelbyte.iam.account.v1.AnonymousSchema21.login_location:type_name -> accelbyte.iam.account.v1.LoginLocation
+	4,   // 39: accelbyte.iam.account.v1.UserLoginFailedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
+	3,   // 40: accelbyte.iam.account.v1.UserLoginFailedPayloadData.user_authentication_failed:type_name -> accelbyte.iam.account.v1.UserAuthenticationFailed
+	4,   // 41: accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserAccount
+	3,   // 42: accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData.user_authentication_failed:type_name -> accelbyte.iam.account.v1.UserAuthenticationFailed
+	6,   // 43: accelbyte.iam.account.v1.AnonymousSchema24.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 44: accelbyte.iam.account.v1.AnonymousSchema24.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 45: accelbyte.iam.account.v1.AnonymousSchema25.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 46: accelbyte.iam.account.v1.AnonymousSchema25.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 47: accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 48: accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 49: accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 50: accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 51: accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 52: accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 53: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	11,  // 54: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData.user_information:type_name -> accelbyte.iam.account.v1.UserInformation
+	6,   // 55: accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	1,   // 56: accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData.permissions:type_name -> accelbyte.iam.account.v1.Permissions
+	6,   // 57: accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	1,   // 58: accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData.permissions:type_name -> accelbyte.iam.account.v1.Permissions
+	6,   // 59: accelbyte.iam.account.v1.UserRolesCreatedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	12,  // 60: accelbyte.iam.account.v1.UserRolesCreatedPayloadData.roles:type_name -> accelbyte.iam.account.v1.Role
+	6,   // 61: accelbyte.iam.account.v1.UserRolesDeletedPayloadData.user_account:type_name -> accelbyte.iam.account.v1.UserTestAccount
+	13,  // 62: accelbyte.iam.account.v1.CountryAgeRestrictionCreatedPayloadData.country_age_restriction:type_name -> accelbyte.iam.account.v1.CountryAgeRestriction
+	13,  // 63: accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedPayloadData.country_age_restriction:type_name -> accelbyte.iam.account.v1.CountryAgeRestriction
+	16,  // 64: accelbyte.iam.account.v1.ChatAllBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 65: accelbyte.iam.account.v1.ChatSendBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 66: accelbyte.iam.account.v1.LeaderboardBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 67: accelbyte.iam.account.v1.StatisticsBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 68: accelbyte.iam.account.v1.OrderAndPaymentBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 69: accelbyte.iam.account.v1.MatchmakingBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	16,  // 70: accelbyte.iam.account.v1.UgcCreateUpdateBannedPayloadData.user_feature_ban:type_name -> accelbyte.iam.account.v1.UserFeatureBan
+	17,  // 71: accelbyte.iam.account.v1.GdprRequestDataDeletionResponsePayloadData.deletion_gdpr:type_name -> accelbyte.iam.account.v1.DeletionGDPR
+	24,  // 72: accelbyte.iam.account.v1.UserAccountCreated.payload:type_name -> accelbyte.iam.account.v1.UserAccountCreatedPayloadData
+	25,  // 73: accelbyte.iam.account.v1.UserAccountDeleted.payload:type_name -> accelbyte.iam.account.v1.UserAccountDeletedPayloadData
+	26,  // 74: accelbyte.iam.account.v1.UserAccountEnabled.payload:type_name -> accelbyte.iam.account.v1.UserAccountEnabledPayloadData
+	27,  // 75: accelbyte.iam.account.v1.UserAccountDisabled.payload:type_name -> accelbyte.iam.account.v1.UserAccountDisabledPayloadData
+	28,  // 76: accelbyte.iam.account.v1.UserAccountEmailUpdated.payload:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdatedPayloadData
+	29,  // 77: accelbyte.iam.account.v1.UserAccountPasswordUpdated.payload:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdatedPayloadData
+	30,  // 78: accelbyte.iam.account.v1.UserAccountBanned.payload:type_name -> accelbyte.iam.account.v1.UserAccountBannedPayloadData
+	31,  // 79: accelbyte.iam.account.v1.UserAccountUnbanned.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnbannedPayloadData
+	32,  // 80: accelbyte.iam.account.v1.UserAccountVerified.payload:type_name -> accelbyte.iam.account.v1.UserAccountVerifiedPayloadData
+	33,  // 81: accelbyte.iam.account.v1.UserAccountLinked.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema12
+	34,  // 82: accelbyte.iam.account.v1.UserAccountUnlinked.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema13
+	35,  // 83: accelbyte.iam.account.v1.UserAccountUpgraded.payload:type_name -> accelbyte.iam.account.v1.UserAccountUpgradedPayloadData
+	36,  // 84: accelbyte.iam.account.v1.GameUserAccountCreated.payload:type_name -> accelbyte.iam.account.v1.GameUserAccountCreatedPayloadData
+	37,  // 85: accelbyte.iam.account.v1.GameUserCreated.payload:type_name -> accelbyte.iam.account.v1.GameUserCreatedPayloadData
+	38,  // 86: accelbyte.iam.account.v1.ThirdPartyAccountCreated.payload:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreatedPayloadData
+	39,  // 87: accelbyte.iam.account.v1.UserAccountTypeChanged.payload:type_name -> accelbyte.iam.account.v1.UserAccountTypeChangedPayloadData
+	40,  // 88: accelbyte.iam.account.v1.UserLoggedIn.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema19
+	41,  // 89: accelbyte.iam.account.v1.UserLoggedOut.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema20
+	42,  // 90: accelbyte.iam.account.v1.UserThirdPartyLoggedIn.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema21
+	43,  // 91: accelbyte.iam.account.v1.UserLoginFailed.payload:type_name -> accelbyte.iam.account.v1.UserLoginFailedPayloadData
+	44,  // 92: accelbyte.iam.account.v1.UserThirdPartyLoginFailed.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailedPayloadData
+	45,  // 93: accelbyte.iam.account.v1.UserInformationCreated.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema24
+	46,  // 94: accelbyte.iam.account.v1.UserInformationDisplayNameUpdated.payload:type_name -> accelbyte.iam.account.v1.AnonymousSchema25
+	47,  // 95: accelbyte.iam.account.v1.UserInformationCountryUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdatedPayloadData
+	48,  // 96: accelbyte.iam.account.v1.UserInformationLanguageUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdatedPayloadData
+	49,  // 97: accelbyte.iam.account.v1.UserInformationUsernameUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdatedPayloadData
+	50,  // 98: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated.payload:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedPayloadData
+	51,  // 99: accelbyte.iam.account.v1.UserPermissionCreated.payload:type_name -> accelbyte.iam.account.v1.UserPermissionsCreatedPayloadData
+	52,  // 100: accelbyte.iam.account.v1.UserPermissionDeleted.payload:type_name -> accelbyte.iam.account.v1.UserPermissionsDeletedPayloadData
+	53,  // 101: accelbyte.iam.account.v1.UserRoleCreated.payload:type_name -> accelbyte.iam.account.v1.UserRolesCreatedPayloadData
+	54,  // 102: accelbyte.iam.account.v1.UserRoleDeleted.payload:type_name -> accelbyte.iam.account.v1.UserRolesDeletedPayloadData
+	55,  // 103: accelbyte.iam.account.v1.CountryAgeRestrictionCreated.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreatedPayloadData
+	56,  // 104: accelbyte.iam.account.v1.CountryAgeRestrictionUpdated.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedPayloadData
+	57,  // 105: accelbyte.iam.account.v1.ChatAllBanned.payload:type_name -> accelbyte.iam.account.v1.ChatAllBannedPayloadData
+	58,  // 106: accelbyte.iam.account.v1.ChatSendBanned.payload:type_name -> accelbyte.iam.account.v1.ChatSendBannedPayloadData
+	59,  // 107: accelbyte.iam.account.v1.LeaderboardBanned.payload:type_name -> accelbyte.iam.account.v1.LeaderboardBannedPayloadData
+	60,  // 108: accelbyte.iam.account.v1.StatisticsBanned.payload:type_name -> accelbyte.iam.account.v1.StatisticsBannedPayloadData
+	61,  // 109: accelbyte.iam.account.v1.OrderAndPaymentBanned.payload:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBannedPayloadData
+	62,  // 110: accelbyte.iam.account.v1.MatchmakingBanned.payload:type_name -> accelbyte.iam.account.v1.MatchmakingBannedPayloadData
+	63,  // 111: accelbyte.iam.account.v1.UgcCreateUpdateBanned.payload:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBannedPayloadData
+	64,  // 112: accelbyte.iam.account.v1.UserDisconnectRequested.payload:type_name -> accelbyte.iam.account.v1.UserDisconnectRequestedPayloadData
+	65,  // 113: accelbyte.iam.account.v1.GdprRequestDataDeletionResponse.payload:type_name -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponsePayloadData
+	66,  // 114: accelbyte.iam.account.v1.UserAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountCreated
+	67,  // 115: accelbyte.iam.account.v1.UserAccountDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountDeleted
+	68,  // 116: accelbyte.iam.account.v1.UserAccountEnabledMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountEnabled
+	69,  // 117: accelbyte.iam.account.v1.UserAccountDisabledMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountDisabled
+	70,  // 118: accelbyte.iam.account.v1.UserAccountEmailUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdated
+	71,  // 119: accelbyte.iam.account.v1.UserAccountPasswordUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdated
+	72,  // 120: accelbyte.iam.account.v1.UserAccountBannedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountBanned
+	73,  // 121: accelbyte.iam.account.v1.UserAccountUnbannedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnbanned
+	74,  // 122: accelbyte.iam.account.v1.UserAccountVerifiedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountVerified
+	75,  // 123: accelbyte.iam.account.v1.UserAccountLinkedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountLinked
+	76,  // 124: accelbyte.iam.account.v1.UserAccountUnlinkedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUnlinked
+	77,  // 125: accelbyte.iam.account.v1.UserAccountUpgradedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountUpgraded
+	78,  // 126: accelbyte.iam.account.v1.GameUserAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.GameUserAccountCreated
+	79,  // 127: accelbyte.iam.account.v1.GameUserCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.GameUserCreated
+	80,  // 128: accelbyte.iam.account.v1.ThirdPartyAccountCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreated
+	81,  // 129: accelbyte.iam.account.v1.UserAccountTypeChangedMessage.payload:type_name -> accelbyte.iam.account.v1.UserAccountTypeChanged
+	82,  // 130: accelbyte.iam.account.v1.UserLoggedInMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoggedIn
+	83,  // 131: accelbyte.iam.account.v1.UserLoggedOutMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoggedOut
+	84,  // 132: accelbyte.iam.account.v1.UserThirdPartyLoggedInMessage.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoggedIn
+	85,  // 133: accelbyte.iam.account.v1.UserLoginFailedMessage.payload:type_name -> accelbyte.iam.account.v1.UserLoginFailed
+	86,  // 134: accelbyte.iam.account.v1.UserThirdPartyLoginFailedMessage.payload:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailed
+	87,  // 135: accelbyte.iam.account.v1.UserInformationCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationCreated
+	88,  // 136: accelbyte.iam.account.v1.UserInformationDisplayNameUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdated
+	89,  // 137: accelbyte.iam.account.v1.UserInformationCountryUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdated
+	90,  // 138: accelbyte.iam.account.v1.UserInformationLanguageUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdated
+	91,  // 139: accelbyte.iam.account.v1.UserInformationUsernameUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdated
+	92,  // 140: accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated
+	93,  // 141: accelbyte.iam.account.v1.UserPermissionsCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserPermissionCreated
+	94,  // 142: accelbyte.iam.account.v1.UserPermissionsDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserPermissionDeleted
+	95,  // 143: accelbyte.iam.account.v1.UserRolesCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.UserRoleCreated
+	96,  // 144: accelbyte.iam.account.v1.UserRolesDeletedMessage.payload:type_name -> accelbyte.iam.account.v1.UserRoleDeleted
+	97,  // 145: accelbyte.iam.account.v1.CountryAgeRestrictionCreatedMessage.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreated
+	98,  // 146: accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedMessage.payload:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdated
+	99,  // 147: accelbyte.iam.account.v1.ChatAllBannedMessage.payload:type_name -> accelbyte.iam.account.v1.ChatAllBanned
+	100, // 148: accelbyte.iam.account.v1.ChatSendBannedMessage.payload:type_name -> accelbyte.iam.account.v1.ChatSendBanned
+	101, // 149: accelbyte.iam.account.v1.LeaderboardBannedMessage.payload:type_name -> accelbyte.iam.account.v1.LeaderboardBanned
+	102, // 150: accelbyte.iam.account.v1.StatisticsBannedMessage.payload:type_name -> accelbyte.iam.account.v1.StatisticsBanned
+	103, // 151: accelbyte.iam.account.v1.OrderAndPaymentBannedMessage.payload:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBanned
+	104, // 152: accelbyte.iam.account.v1.MatchmakingBannedMessage.payload:type_name -> accelbyte.iam.account.v1.MatchmakingBanned
+	105, // 153: accelbyte.iam.account.v1.UgcCreateUpdateBannedMessage.payload:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBanned
+	106, // 154: accelbyte.iam.account.v1.UserDisconnectRequestedMessage.payload:type_name -> accelbyte.iam.account.v1.UserDisconnectRequested
+	107, // 155: accelbyte.iam.account.v1.GdprRequestDataDeletionResponseMessage.payload:type_name -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponse
+	108, // 156: accelbyte.iam.account.v1.UserAccountPublish.variant0:type_name -> accelbyte.iam.account.v1.UserAccountCreatedMessage
+	109, // 157: accelbyte.iam.account.v1.UserAccountPublish.variant1:type_name -> accelbyte.iam.account.v1.UserAccountDeletedMessage
+	110, // 158: accelbyte.iam.account.v1.UserAccountPublish.variant2:type_name -> accelbyte.iam.account.v1.UserAccountEnabledMessage
+	111, // 159: accelbyte.iam.account.v1.UserAccountPublish.variant3:type_name -> accelbyte.iam.account.v1.UserAccountDisabledMessage
+	112, // 160: accelbyte.iam.account.v1.UserAccountPublish.variant4:type_name -> accelbyte.iam.account.v1.UserAccountEmailUpdatedMessage
+	113, // 161: accelbyte.iam.account.v1.UserAccountPublish.variant5:type_name -> accelbyte.iam.account.v1.UserAccountPasswordUpdatedMessage
+	114, // 162: accelbyte.iam.account.v1.UserAccountPublish.variant6:type_name -> accelbyte.iam.account.v1.UserAccountBannedMessage
+	115, // 163: accelbyte.iam.account.v1.UserAccountPublish.variant7:type_name -> accelbyte.iam.account.v1.UserAccountUnbannedMessage
+	116, // 164: accelbyte.iam.account.v1.UserAccountPublish.variant8:type_name -> accelbyte.iam.account.v1.UserAccountVerifiedMessage
+	117, // 165: accelbyte.iam.account.v1.UserAccountPublish.variant9:type_name -> accelbyte.iam.account.v1.UserAccountLinkedMessage
+	118, // 166: accelbyte.iam.account.v1.UserAccountPublish.variant10:type_name -> accelbyte.iam.account.v1.UserAccountUnlinkedMessage
+	119, // 167: accelbyte.iam.account.v1.UserAccountPublish.variant11:type_name -> accelbyte.iam.account.v1.UserAccountUpgradedMessage
+	120, // 168: accelbyte.iam.account.v1.UserAccountPublish.variant12:type_name -> accelbyte.iam.account.v1.GameUserAccountCreatedMessage
+	122, // 169: accelbyte.iam.account.v1.UserAccountPublish.variant13:type_name -> accelbyte.iam.account.v1.ThirdPartyAccountCreatedMessage
+	123, // 170: accelbyte.iam.account.v1.UserAccountPublish.variant14:type_name -> accelbyte.iam.account.v1.UserAccountTypeChangedMessage
+	124, // 171: accelbyte.iam.account.v1.UserAuthenticationPublish.variant0:type_name -> accelbyte.iam.account.v1.UserLoggedInMessage
+	125, // 172: accelbyte.iam.account.v1.UserAuthenticationPublish.variant1:type_name -> accelbyte.iam.account.v1.UserLoggedOutMessage
+	126, // 173: accelbyte.iam.account.v1.UserAuthenticationPublish.variant2:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoggedInMessage
+	127, // 174: accelbyte.iam.account.v1.UserAuthenticationPublish.variant3:type_name -> accelbyte.iam.account.v1.UserLoginFailedMessage
+	128, // 175: accelbyte.iam.account.v1.UserAuthenticationPublish.variant4:type_name -> accelbyte.iam.account.v1.UserThirdPartyLoginFailedMessage
+	129, // 176: accelbyte.iam.account.v1.UserInformationPublish.variant0:type_name -> accelbyte.iam.account.v1.UserInformationCreatedMessage
+	130, // 177: accelbyte.iam.account.v1.UserInformationPublish.variant1:type_name -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdatedMessage
+	131, // 178: accelbyte.iam.account.v1.UserInformationPublish.variant2:type_name -> accelbyte.iam.account.v1.UserInformationCountryUpdatedMessage
+	132, // 179: accelbyte.iam.account.v1.UserInformationPublish.variant3:type_name -> accelbyte.iam.account.v1.UserInformationLanguageUpdatedMessage
+	134, // 180: accelbyte.iam.account.v1.UserInformationPublish.variant4:type_name -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdatedMessage
+	133, // 181: accelbyte.iam.account.v1.UserInformationPublish.variant5:type_name -> accelbyte.iam.account.v1.UserInformationUsernameUpdatedMessage
+	135, // 182: accelbyte.iam.account.v1.UserPermissionsPublish.variant0:type_name -> accelbyte.iam.account.v1.UserPermissionsCreatedMessage
+	136, // 183: accelbyte.iam.account.v1.UserPermissionsPublish.variant1:type_name -> accelbyte.iam.account.v1.UserPermissionsDeletedMessage
+	137, // 184: accelbyte.iam.account.v1.UserRolesPublish.variant0:type_name -> accelbyte.iam.account.v1.UserRolesCreatedMessage
+	138, // 185: accelbyte.iam.account.v1.UserRolesPublish.variant1:type_name -> accelbyte.iam.account.v1.UserRolesDeletedMessage
+	139, // 186: accelbyte.iam.account.v1.CountryAgeRestrictionPublish.variant0:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionCreatedMessage
+	140, // 187: accelbyte.iam.account.v1.CountryAgeRestrictionPublish.variant1:type_name -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdatedMessage
+	141, // 188: accelbyte.iam.account.v1.UserFeatureBanPublish.variant0:type_name -> accelbyte.iam.account.v1.ChatAllBannedMessage
+	142, // 189: accelbyte.iam.account.v1.UserFeatureBanPublish.variant1:type_name -> accelbyte.iam.account.v1.ChatSendBannedMessage
+	143, // 190: accelbyte.iam.account.v1.UserFeatureBanPublish.variant2:type_name -> accelbyte.iam.account.v1.LeaderboardBannedMessage
+	144, // 191: accelbyte.iam.account.v1.UserFeatureBanPublish.variant3:type_name -> accelbyte.iam.account.v1.StatisticsBannedMessage
+	145, // 192: accelbyte.iam.account.v1.UserFeatureBanPublish.variant4:type_name -> accelbyte.iam.account.v1.OrderAndPaymentBannedMessage
+	146, // 193: accelbyte.iam.account.v1.UserFeatureBanPublish.variant5:type_name -> accelbyte.iam.account.v1.MatchmakingBannedMessage
+	147, // 194: accelbyte.iam.account.v1.UserFeatureBanPublish.variant6:type_name -> accelbyte.iam.account.v1.UgcCreateUpdateBannedMessage
+	66,  // 195: accelbyte.iam.account.v1.UserAccountUserAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountCreated
+	67,  // 196: accelbyte.iam.account.v1.UserAccountUserAccountDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountDeleted
+	68,  // 197: accelbyte.iam.account.v1.UserAccountUserAccountEnabledService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountEnabled
+	69,  // 198: accelbyte.iam.account.v1.UserAccountUserAccountDisabledService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountDisabled
+	70,  // 199: accelbyte.iam.account.v1.UserAccountUserAccountEmailUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountEmailUpdated
+	71,  // 200: accelbyte.iam.account.v1.UserAccountUserAccountPasswordUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountPasswordUpdated
+	72,  // 201: accelbyte.iam.account.v1.UserAccountUserAccountBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountBanned
+	73,  // 202: accelbyte.iam.account.v1.UserAccountUserAccountUnbannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUnbanned
+	74,  // 203: accelbyte.iam.account.v1.UserAccountUserAccountVerifiedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountVerified
+	75,  // 204: accelbyte.iam.account.v1.UserAccountUserAccountLinkedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountLinked
+	76,  // 205: accelbyte.iam.account.v1.UserAccountUserAccountUnlinkedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUnlinked
+	77,  // 206: accelbyte.iam.account.v1.UserAccountUserAccountUpgradedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountUpgraded
+	78,  // 207: accelbyte.iam.account.v1.UserAccountGameUserAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.GameUserAccountCreated
+	80,  // 208: accelbyte.iam.account.v1.UserAccountThirdPartyAccountCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.ThirdPartyAccountCreated
+	81,  // 209: accelbyte.iam.account.v1.UserAccountUserAccountTypeChangedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserAccountTypeChanged
+	82,  // 210: accelbyte.iam.account.v1.UserAuthenticationUserLoggedInService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoggedIn
+	83,  // 211: accelbyte.iam.account.v1.UserAuthenticationUserLoggedOutService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoggedOut
+	84,  // 212: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoggedInService.OnMessage:input_type -> accelbyte.iam.account.v1.UserThirdPartyLoggedIn
+	85,  // 213: accelbyte.iam.account.v1.UserAuthenticationUserLoginFailedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserLoginFailed
+	86,  // 214: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoginFailedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserThirdPartyLoginFailed
+	87,  // 215: accelbyte.iam.account.v1.UserInformationUserInformationCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationCreated
+	88,  // 216: accelbyte.iam.account.v1.UserInformationUserInformationDisplayNameUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationDisplayNameUpdated
+	89,  // 217: accelbyte.iam.account.v1.UserInformationUserInformationCountryUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationCountryUpdated
+	90,  // 218: accelbyte.iam.account.v1.UserInformationUserInformationLanguageUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationLanguageUpdated
+	92,  // 219: accelbyte.iam.account.v1.UserInformationUserInformationDateOfBirthUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationDateOfBirthUpdated
+	91,  // 220: accelbyte.iam.account.v1.UserInformationUserInformationUsernameUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserInformationUsernameUpdated
+	93,  // 221: accelbyte.iam.account.v1.UserPermissionsUserPermissionsCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserPermissionCreated
+	94,  // 222: accelbyte.iam.account.v1.UserPermissionsUserPermissionsDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserPermissionDeleted
+	95,  // 223: accelbyte.iam.account.v1.UserRolesUserRolesCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserRoleCreated
+	96,  // 224: accelbyte.iam.account.v1.UserRolesUserRolesDeletedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserRoleDeleted
+	97,  // 225: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.CountryAgeRestrictionCreated
+	98,  // 226: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionUpdatedService.OnMessage:input_type -> accelbyte.iam.account.v1.CountryAgeRestrictionUpdated
+	79,  // 227: accelbyte.iam.account.v1.UserTranslationsGameUserCreatedService.OnMessage:input_type -> accelbyte.iam.account.v1.GameUserCreated
+	99,  // 228: accelbyte.iam.account.v1.UserFeatureBanChatAllBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.ChatAllBanned
+	100, // 229: accelbyte.iam.account.v1.UserFeatureBanChatSendBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.ChatSendBanned
+	101, // 230: accelbyte.iam.account.v1.UserFeatureBanLeaderboardBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.LeaderboardBanned
+	102, // 231: accelbyte.iam.account.v1.UserFeatureBanStatisticsBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.StatisticsBanned
+	103, // 232: accelbyte.iam.account.v1.UserFeatureBanOrderAndPaymentBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.OrderAndPaymentBanned
+	104, // 233: accelbyte.iam.account.v1.UserFeatureBanMatchmakingBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.MatchmakingBanned
+	105, // 234: accelbyte.iam.account.v1.UserFeatureBanUgcCreateUpdateBannedService.OnMessage:input_type -> accelbyte.iam.account.v1.UgcCreateUpdateBanned
+	106, // 235: accelbyte.iam.account.v1.LobbyUserDisconnectRequestedService.OnMessage:input_type -> accelbyte.iam.account.v1.UserDisconnectRequested
+	107, // 236: accelbyte.iam.account.v1.DeletionAccountGdprGdprRequestDataDeletionResponseService.OnMessage:input_type -> accelbyte.iam.account.v1.GdprRequestDataDeletionResponse
+	158, // 237: accelbyte.iam.account.v1.UserAccountUserAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 238: accelbyte.iam.account.v1.UserAccountUserAccountDeletedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 239: accelbyte.iam.account.v1.UserAccountUserAccountEnabledService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 240: accelbyte.iam.account.v1.UserAccountUserAccountDisabledService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 241: accelbyte.iam.account.v1.UserAccountUserAccountEmailUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 242: accelbyte.iam.account.v1.UserAccountUserAccountPasswordUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 243: accelbyte.iam.account.v1.UserAccountUserAccountBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 244: accelbyte.iam.account.v1.UserAccountUserAccountUnbannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 245: accelbyte.iam.account.v1.UserAccountUserAccountVerifiedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 246: accelbyte.iam.account.v1.UserAccountUserAccountLinkedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 247: accelbyte.iam.account.v1.UserAccountUserAccountUnlinkedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 248: accelbyte.iam.account.v1.UserAccountUserAccountUpgradedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 249: accelbyte.iam.account.v1.UserAccountGameUserAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 250: accelbyte.iam.account.v1.UserAccountThirdPartyAccountCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 251: accelbyte.iam.account.v1.UserAccountUserAccountTypeChangedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 252: accelbyte.iam.account.v1.UserAuthenticationUserLoggedInService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 253: accelbyte.iam.account.v1.UserAuthenticationUserLoggedOutService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 254: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoggedInService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 255: accelbyte.iam.account.v1.UserAuthenticationUserLoginFailedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 256: accelbyte.iam.account.v1.UserAuthenticationUserThirdPartyLoginFailedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 257: accelbyte.iam.account.v1.UserInformationUserInformationCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 258: accelbyte.iam.account.v1.UserInformationUserInformationDisplayNameUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 259: accelbyte.iam.account.v1.UserInformationUserInformationCountryUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 260: accelbyte.iam.account.v1.UserInformationUserInformationLanguageUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 261: accelbyte.iam.account.v1.UserInformationUserInformationDateOfBirthUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 262: accelbyte.iam.account.v1.UserInformationUserInformationUsernameUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 263: accelbyte.iam.account.v1.UserPermissionsUserPermissionsCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 264: accelbyte.iam.account.v1.UserPermissionsUserPermissionsDeletedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 265: accelbyte.iam.account.v1.UserRolesUserRolesCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 266: accelbyte.iam.account.v1.UserRolesUserRolesDeletedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 267: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 268: accelbyte.iam.account.v1.CountryAgeRestrictionCountryAgeRestrictionUpdatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 269: accelbyte.iam.account.v1.UserTranslationsGameUserCreatedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 270: accelbyte.iam.account.v1.UserFeatureBanChatAllBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 271: accelbyte.iam.account.v1.UserFeatureBanChatSendBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 272: accelbyte.iam.account.v1.UserFeatureBanLeaderboardBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 273: accelbyte.iam.account.v1.UserFeatureBanStatisticsBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 274: accelbyte.iam.account.v1.UserFeatureBanOrderAndPaymentBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 275: accelbyte.iam.account.v1.UserFeatureBanMatchmakingBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 276: accelbyte.iam.account.v1.UserFeatureBanUgcCreateUpdateBannedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 277: accelbyte.iam.account.v1.LobbyUserDisconnectRequestedService.OnMessage:output_type -> google.protobuf.Empty
+	158, // 278: accelbyte.iam.account.v1.DeletionAccountGdprGdprRequestDataDeletionResponseService.OnMessage:output_type -> google.protobuf.Empty
+	237, // [237:279] is the sub-list for method output_type
+	195, // [195:237] is the sub-list for method input_type
+	195, // [195:195] is the sub-list for extension type_name
+	195, // [195:195] is the sub-list for extension extendee
+	0,   // [0:195] is the sub-list for field type_name
 }
 
 func init() { file_accelbyte_asyncapi_iam_account_v1_account_proto_init() }
@@ -13897,7 +13986,7 @@ func file_accelbyte_asyncapi_iam_account_v1_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDesc), len(file_accelbyte_asyncapi_iam_account_v1_account_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   157,
+			NumMessages:   158,
 			NumExtensions: 0,
 			NumServices:   42,
 		},

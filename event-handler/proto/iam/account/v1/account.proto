@@ -351,6 +351,7 @@ message UserAccountTypeChangedPayloadData { // previously known as 'AnonymousSch
 message AnonymousSchema19 { // Message name is kept for backward compatibility
     UserAccount user_account = 1 [json_name = "userAccount"];
     UserAuthentication user_authentication = 2 [json_name = "userAuthentication"];
+    LoginLocation login_location = 3 [json_name = "loginLocation"];
 }
 
 // path: #/components/schemas/userLoggedOutPayloadData
@@ -363,6 +364,7 @@ message AnonymousSchema20 { // Message name is kept for backward compatibility
 message AnonymousSchema21 { // Message name is kept for backward compatibility
     UserAccount user_account = 1 [json_name = "userAccount"];
     UserAuthentication user_authentication = 2 [json_name = "userAuthentication"];
+    LoginLocation login_location = 3 [json_name = "loginLocation"];
 }
 
 // path: #/components/schemas/userLoginFailedPayloadData
@@ -1503,6 +1505,15 @@ message UserFeatureBanPublish {
     }
 }
 
+// path: #/components/schemas/loginLocation
+// Added from the current IAM AsyncAPI schema, with the same field numbers as
+// the Extend Kafka-to-gRPC bridge. IAM resolves it from the login IP. Kept at
+// the end of the messages so the generated code of the others is unchanged.
+message LoginLocation {
+    string country = 1 [json_name = "country"];
+    string state = 2 [json_name = "state"];
+    string city = 3 [json_name = "city"];
+}
 
 // --- service ---
 
