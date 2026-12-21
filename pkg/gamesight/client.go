@@ -128,16 +128,22 @@ func (c *Client) RemoveUser(ctx context.Context, gdprKey string, gameID int, use
 }
 
 // UserEvents returns the raw JSON of the events Gamesight recorded for a user.
+// A user Gamesight doesn't know (404) has no data: it returns nil and no error,
+// as RemoveUser does, so a player who never reached Gamesight doesn't fail
+// their whole data request.
 func (c *Client) UserEvents(ctx context.Context, gdprKey string, gameID int, userID string) ([]byte, error) {
 	u := c.reportingURL + "/reporting/users/events?" + userQuery(gameID, userID)
-	return c.do(ctx, "user events", http.MethodGet, u, gdprKey, reportingAPIVersion, nil, http.StatusOK)
+	return c.do(ctx, "user events", http.MethodGet, u, gdprKey, reportingAPIVersion, nil,
+		http.StatusOK, http.StatusNotFound)
 }
 
 // UserTouchpoints returns the raw JSON of the ad clicks and impressions
-// Gamesight recorded for a user.
+// Gamesight recorded for a user. Like UserEvents, it returns nil and no error
+// for a user Gamesight doesn't know (404).
 func (c *Client) UserTouchpoints(ctx context.Context, gdprKey string, gameID int, userID string) ([]byte, error) {
 	u := c.reportingURL + "/reporting/users/touchpoints?" + userQuery(gameID, userID)
-	return c.do(ctx, "user touchpoints", http.MethodGet, u, gdprKey, reportingAPIVersion, nil, http.StatusOK)
+	return c.do(ctx, "user touchpoints", http.MethodGet, u, gdprKey, reportingAPIVersion, nil,
+		http.StatusOK, http.StatusNotFound)
 }
 
 // Event is a Measurement API event. Only the fields this template sends are modelled.

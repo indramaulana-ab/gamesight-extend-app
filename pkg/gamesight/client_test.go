@@ -51,6 +51,31 @@ func TestRemoveUser_NotFoundIsSuccess(t *testing.T) {
 	}
 }
 
+func TestExport_NotFoundIsNoData(t *testing.T) {
+	var calls int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"error":"user not found"}`))
+	}))
+	defer srv.Close()
+	c := newTestClient(srv)
+
+	for name, get := range map[string]func() ([]byte, error){
+		"events":      func() ([]byte, error) { return c.UserEvents(context.Background(), "k", 1, "unknown") },
+		"touchpoints": func() ([]byte, error) { return c.UserTouchpoints(context.Background(), "k", 1, "unknown") },
+	} {
+		calls = 0
+		body, err := get()
+		if err != nil || body != nil {
+			t.Fatalf("%s: a user Gamesight does not know must have no data, got body %q, err %v", name, body, err)
+		}
+		if calls != 1 {
+			t.Fatalf("%s: a 404 must not be retried, got %d calls", name, calls)
+		}
+	}
+}
+
 func TestRetry_RetryableThenSuccess(t *testing.T) {
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

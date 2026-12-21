@@ -13,7 +13,7 @@ accounts under the studio. Each call carries that account's namespace and user I
 | GDPR call | Studio account, or a namespace not in `GAMESIGHT_NAMESPACES` | Mapped game namespace |
 | --- | --- | --- |
 | `DataDeletion` | success, no Gamesight call | `DELETE /reporting/users/remove`. Gamesight queues the removal; a user it does not know counts as removed. |
-| `DataGeneration` | success, nothing exported | `GET /reporting/users/events` and `/reporting/users/touchpoints`, returned as `gamesight-events` and `gamesight-touchpoints` in the player's export. A module with no records is left out; if neither has records, nothing is uploaded. |
+| `DataGeneration` | success, nothing exported | `GET /reporting/users/events` and `/reporting/users/touchpoints`, returned as `gamesight-events` and `gamesight-touchpoints` in the player's export. A module with no records is left out, and a user Gamesight does not know has no records; if neither module has records, nothing is uploaded. |
 | `DataRestriction` | success, no call | success, no call (see below) |
 | `PlatformAccountClosure` | skipped | `DELETE /reporting/users/remove` for each linked game account (see below) |
 

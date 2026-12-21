@@ -126,9 +126,14 @@ func (h *Handler) DataGeneration(namespace, userID string, isPublisherNamespace 
 
 // isEmptyExport reports whether a Gamesight GDPR response holds no records:
 // a JSON object whose values are all empty arrays, such as {"events":[]} or
-// {"clicks":[],"impressions":[]}. Anything it can't read counts as data, so
-// nothing is dropped from a player's export by mistake.
+// {"clicks":[],"impressions":[]}. No body at all, which is what the client
+// returns for a user Gamesight doesn't know, is empty too. Anything else it
+// can't read counts as data, so nothing is dropped from a player's export by
+// mistake.
 func isEmptyExport(body []byte) bool {
+	if len(body) == 0 {
+		return true
+	}
 	var obj map[string]json.RawMessage
 	if err := json.Unmarshal(body, &obj); err != nil {
 		return false

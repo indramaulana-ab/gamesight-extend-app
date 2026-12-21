@@ -35,6 +35,8 @@ type fakeGamesight struct {
 	failFor string
 	// Response bodies; empty means the defaults below.
 	eventsBody, touchpointsBody string
+	// unknownUser makes both exports answer as the client does for a 404: no body, no error.
+	unknownUser bool
 }
 
 func (f *fakeGamesight) record(op, key string, gameID int, userID string) error {
@@ -55,6 +57,9 @@ func (f *fakeGamesight) UserEvents(_ context.Context, key string, gameID int, us
 	if err := f.record("events", key, gameID, userID); err != nil {
 		return nil, err
 	}
+	if f.unknownUser {
+		return nil, nil
+	}
 	if f.eventsBody != "" {
 		return []byte(f.eventsBody), nil
 	}
@@ -64,6 +69,9 @@ func (f *fakeGamesight) UserEvents(_ context.Context, key string, gameID int, us
 func (f *fakeGamesight) UserTouchpoints(_ context.Context, key string, gameID int, userID string) ([]byte, error) {
 	if err := f.record("touchpoints", key, gameID, userID); err != nil {
 		return nil, err
+	}
+	if f.unknownUser {
+		return nil, nil
 	}
 	if f.touchpointsBody != "" {
 		return []byte(f.touchpointsBody), nil
@@ -205,6 +213,21 @@ func TestDataGeneration_SkippedAccountsReturnNothing(t *testing.T) {
 	}
 	if len(f.calls) != 0 {
 		t.Fatalf("unexpected calls %+v", f.calls)
+	}
+}
+
+func TestDataGeneration_UnknownUserExportsNothing(t *testing.T) {
+	f := &fakeGamesight{unknownUser: true}
+	h, _ := newHandler(t, f, nil)
+	res, err := h.DataGeneration("studioa-game1", "g1-user", false)
+	if err != nil {
+		t.Fatalf("a player Gamesight does not know must not fail the data request, got %v", err)
+	}
+	if res != nil {
+		t.Fatalf("want no export, got %+v", res)
+	}
+	if len(f.calls) != 2 {
+		t.Fatalf("want the events and touchpoints calls, got %+v", f.calls)
 	}
 }
 
