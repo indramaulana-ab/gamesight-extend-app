@@ -24,7 +24,8 @@ type Options struct {
 	ClientID     string
 	ClientSecret string
 	// PolicyID is the Legal policy a player must have accepted before their
-	// events are sent to Gamesight.
+	// events are sent to Gamesight: a base policy ID, which covers every
+	// country policy under it, or one country policy ID.
 	PolicyID string
 	// CacheTTL bounds how long a consent answer is reused (default 1m). A
 	// withdrawn consent stops events at most this long after it is withdrawn.
@@ -37,21 +38,36 @@ type Options struct {
 // LegalConsent answers "has this player accepted the policy?" with the
 // app's own IAM client credentials.
 //
-// It reads GET /agreement/admin/namespaces/{namespace}/agreements/policies/users/{userId}.
+// A player's agreement records name the country policy they accepted, not its
+// base policy. When PolicyID is a base policy, the country policies under it
+// are read from GET /agreement/admin/namespaces/{namespace}/base-policies/{id}
+// and refreshed every CacheTTL, so a country policy added later is covered.
+// When Legal answers that PolicyID is not a base policy, it is taken as a
+// country policy ID.
+//
+// Agreements are read from
+// GET /agreement/admin/namespaces/{namespace}/agreements/policies/users/{userId}.
 // The IAM client needs ADMIN:NAMESPACE:{namespace}:LEGAL [READ].
 type LegalConsent struct {
 	o Options
 
-	mu      sync.Mutex
-	token   string
-	tokenAt time.Time
-	tokenIn time.Duration
-	cache   map[string]cached
+	mu       sync.Mutex
+	token    string
+	tokenAt  time.Time
+	tokenIn  time.Duration
+	cache    map[string]cached
+	policies map[string]policySet
 }
 
 type cached struct {
 	ok bool
 	at time.Time
+}
+
+// policySet is the country policy IDs PolicyID stands for in one namespace.
+type policySet struct {
+	ids map[string]bool
+	at  time.Time
 }
 
 const maxCacheEntries = 10000
@@ -74,7 +90,7 @@ func NewLegalConsent(o Options) (*LegalConsent, error) {
 	if o.Now == nil {
 		o.Now = time.Now
 	}
-	return &LegalConsent{o: o, cache: map[string]cached{}}, nil
+	return &LegalConsent{o: o, cache: map[string]cached{}, policies: map[string]policySet{}}, nil
 }
 
 // Allowed reports whether the player accepted the policy. An error means the
@@ -116,21 +132,86 @@ type acceptedAgreement struct {
 	IsAccepted bool   `json:"isAccepted"`
 }
 
+type basePolicy struct {
+	Policies []struct {
+		ID string `json:"id"`
+	} `json:"policies"`
+}
+
 func (c *LegalConsent) fetch(ctx context.Context, namespace, userID string) (bool, error) {
 	token, err := c.accessToken(ctx)
 	if err != nil {
 		return false, err
 	}
-	u := fmt.Sprintf("%s/agreement/admin/namespaces/%s/agreements/policies/users/%s",
-		c.o.BaseURL, url.PathEscape(namespace), url.PathEscape(userID))
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	ids, err := c.policyIDs(ctx, token, namespace)
 	if err != nil {
 		return false, err
+	}
+	var agreements []acceptedAgreement
+	status, err := c.get(ctx, token, fmt.Sprintf("/agreement/admin/namespaces/%s/agreements/policies/users/%s",
+		url.PathEscape(namespace), url.PathEscape(userID)), &agreements)
+	if err != nil {
+		return false, err
+	}
+	if status != http.StatusOK {
+		return false, fmt.Errorf("legal: HTTP %d", status)
+	}
+	for _, a := range agreements {
+		if a.IsAccepted && ids[a.PolicyID] {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// policyIDs returns the country policy IDs that count as consent in a
+// namespace, cached for CacheTTL.
+func (c *LegalConsent) policyIDs(ctx context.Context, token, namespace string) (map[string]bool, error) {
+	now := c.o.Now()
+	c.mu.Lock()
+	if p, ok := c.policies[namespace]; ok && now.Sub(p.at) < c.o.CacheTTL {
+		c.mu.Unlock()
+		return p.ids, nil
+	}
+	c.mu.Unlock()
+
+	var base basePolicy
+	status, err := c.get(ctx, token, fmt.Sprintf("/agreement/admin/namespaces/%s/base-policies/%s",
+		url.PathEscape(namespace), url.PathEscape(c.o.PolicyID)), &base)
+	if err != nil {
+		return nil, err
+	}
+	// The policy ID itself always counts: it is a country policy ID when Legal
+	// does not know it as a base policy (404, or 400 for an ID that is not a
+	// UUIDv4).
+	ids := map[string]bool{c.o.PolicyID: true}
+	switch status {
+	case http.StatusOK:
+		for _, p := range base.Policies {
+			ids[p.ID] = true
+		}
+	case http.StatusNotFound, http.StatusBadRequest:
+	default:
+		return nil, fmt.Errorf("legal base policy: HTTP %d", status)
+	}
+
+	c.mu.Lock()
+	c.policies[namespace] = policySet{ids: ids, at: now}
+	c.mu.Unlock()
+	return ids, nil
+}
+
+// get calls a Legal admin endpoint and decodes a 200 answer into out. It
+// returns the HTTP status; a 401 also drops the cached token.
+func (c *LegalConsent) get(ctx context.Context, token, path string, out any) (int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.o.BaseURL+path, nil)
+	if err != nil {
+		return 0, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	resp, err := c.o.HTTPClient.Do(req)
 	if err != nil {
-		return false, scrub("legal", err)
+		return 0, scrub("legal", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusUnauthorized {
@@ -140,18 +221,12 @@ func (c *LegalConsent) fetch(ctx context.Context, namespace, userID string) (boo
 	}
 	if resp.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, resp.Body)
-		return false, fmt.Errorf("legal: HTTP %d", resp.StatusCode)
+		return resp.StatusCode, nil
 	}
-	var agreements []acceptedAgreement
-	if err := json.NewDecoder(resp.Body).Decode(&agreements); err != nil {
-		return false, fmt.Errorf("legal: decode: %w", err)
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return 0, fmt.Errorf("legal: decode: %w", err)
 	}
-	for _, a := range agreements {
-		if a.PolicyID == c.o.PolicyID && a.IsAccepted {
-			return true, nil
-		}
-	}
-	return false, nil
+	return resp.StatusCode, nil
 }
 
 // accessToken returns a cached client-credentials token, refreshing it at 80%

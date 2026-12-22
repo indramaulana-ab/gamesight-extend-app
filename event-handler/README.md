@@ -162,7 +162,7 @@ ags extend image-upload --namespace <ns> --app <app> --image-tag <tag> --work-di
 | --- | --- | --- | --- |
 | `GAMESIGHT_NAMESPACES` | yes | | See the [root README](../README.md). Each entry needs `gameId` and `ingestKeyEnv`. |
 | the key env vars named in `ingestKeyEnv` | yes | | Gamesight In-Game Integration API keys. Store them as Extend secrets. |
-| `GAMESIGHT_CONSENT_POLICY_ID` | yes | | AGS Legal policy ID the player must have accepted |
+| `GAMESIGHT_CONSENT_POLICY_ID` | yes | | AGS Legal policy the player must have accepted. Use the **base policy ID**: accepting any country policy under it counts, including country policies added later (picked up within `GAMESIGHT_CONSENT_CACHE_TTL`). A country policy ID also works, but then only players shown that country's policy can consent. |
 | `AB_BASE_URL` | yes | | Set by Extend. |
 | `AB_CLIENT_ID`, `AB_CLIENT_SECRET` | yes | | An IAM client you create and set on the app (the secret as an Extend secret). It needs `ADMIN:NAMESPACE:{namespace}:LEGAL [READ]`. |
 | `GAMESIGHT_LOGIN_EVENT_TYPE` | no | `login` | Gamesight event type sent for a login |
