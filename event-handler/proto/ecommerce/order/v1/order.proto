@@ -1,0 +1,557 @@
+// Copyright (c) 2026 AccelByte Inc. All Rights Reserved.
+// This is licensed software from AccelByte Inc, for limitations
+// and restrictions contact your company contract manager.
+
+// source: Ecommerce/AsyncAPI/order.yml (0.0.1)
+
+syntax = "proto3";
+
+package accelbyte.ecommerce.order.v1;
+// Version v1.0.0
+
+// --- imports ---
+
+import "google/protobuf/any.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+
+// --- options ---
+
+option csharp_namespace = "AccelByte.Ecommerce.Order";
+option go_package = "accelbyte.net/ecommerce/order";
+option java_multiple_files = true;
+option java_package = "net.accelbyte.ecommerce.order";
+
+// --- schema objects ---
+
+// path: #/components/schemas/event
+message Event {
+    string id = 1 [json_name = "id"];
+    int64 version = 2 [json_name = "version"];
+    string name = 3 [json_name = "name"];
+    string namespace = 4 [json_name = "namespace"];
+    string parent_namespace = 5 [json_name = "parentNamespace"];
+    string timestamp = 6 [json_name = "timestamp"];
+    string client_id = 7 [json_name = "clientId"];
+    string user_id = 8 [json_name = "userId"];
+    string trace_id = 9 [json_name = "traceId"];
+    string session_id = 10 [json_name = "sessionId"];
+}
+
+// path: #/components/schemas/currencySummary
+message CurrencySummary {
+    string currency_code = 1 [json_name = "currencyCode"];
+    string currency_symbol = 2 [json_name = "currencySymbol"];
+    string currency_type = 3 [json_name = "currencyType"]; // Allowed values: REAL, VIRTUAL
+    string namespace = 4 [json_name = "namespace"];
+    int32 decimals = 5 [json_name = "decimals"];
+}
+
+// path: #/components/schemas/orderBundleItemInfo
+message OrderBundleItemInfo {
+    int64 price = 1 [json_name = "price"];
+    int64 discounted_price = 2 [json_name = "discountedPrice"];
+    string item_name = 3 [json_name = "itemName"];
+    string item_id = 4 [json_name = "itemId"];
+    string item_sku = 5 [json_name = "itemSku"];
+    int64 quantity = 6 [json_name = "quantity"];
+    bool purchased = 7 [json_name = "purchased"];
+}
+
+// path: #/components/schemas/discountItem
+message DiscountItem {
+    string item_id = 1 [json_name = "itemId"];
+    string item_name = 2 [json_name = "itemName"];
+}
+
+// path: #/components/schemas/discountCategory
+message DiscountCategory {
+    string category_path = 1 [json_name = "categoryPath"];
+    bool include_sub_categories = 2 [json_name = "includeSubCategories"];
+}
+
+// path: #/components/schemas/discountConfig
+message DiscountConfig {
+    string currency_namespace = 1 [json_name = "currencyNamespace"];
+    string currency_code = 2 [json_name = "currencyCode"];
+    string discount_type = 3 [json_name = "discountType"]; // Allowed values: AMOUNT, PERCENTAGE
+    int64 discount_percentage = 4 [json_name = "discountPercentage"];
+    int64 discount_amount = 5 [json_name = "discountAmount"];
+    bool stackable = 6 [json_name = "stackable"];
+    string restrict_type = 7 [json_name = "restrictType"]; // Allowed values: NONE, ITEMS_AND_CATEGORIES
+    repeated DiscountItem items = 8 [json_name = "items"];
+    repeated DiscountCategory categories = 9 [json_name = "categories"];
+}
+
+// path: #/components/schemas/discountCodeInfo
+message DiscountCodeInfo {
+    string code = 1 [json_name = "code"];
+    string campaign_id = 2 [json_name = "campaignId"];
+    string campaign_name = 3 [json_name = "campaignName"];
+    int64 deduction = 4 [json_name = "deduction"];
+    DiscountConfig discount_config = 5 [json_name = "discountConfig"];
+}
+
+// path: #/components/schemas/discountCodeDeductionDetail
+message DiscountCodeDeductionDetail {
+    int64 total_deduction = 1 [json_name = "totalDeduction"];
+    int64 total_percentage_deduction = 2 [json_name = "totalPercentageDeduction"];
+    int64 total_amount_deduction = 3 [json_name = "totalAmountDeduction"];
+    repeated DiscountCodeInfo discount_percentage_codes = 4 [json_name = "discountPercentageCodes"];
+    repeated DiscountCodeInfo discount_amount_codes = 5 [json_name = "discountAmountCodes"];
+}
+
+// path: #/components/schemas/deductionDetail
+message DeductionDetail {
+    string deduction_type = 1 [json_name = "deductionType"]; // Allowed values: DISCOUNT_CODE
+    DiscountCodeDeductionDetail discount_code_deduction_detail = 2 [json_name = "discountCodeDeductionDetail"];
+}
+
+// path: #/components/schemas/order
+message Order {
+    string order_no = 1 [json_name = "orderNo"];
+    string payment_order_no = 2 [json_name = "paymentOrderNo"];
+    string namespace = 3 [json_name = "namespace"];
+    string user_id = 4 [json_name = "userId"];
+    string item_id = 5 [json_name = "itemId"];
+    string item_name = 6 [json_name = "itemName"];
+    bool sandbox = 7 [json_name = "sandbox"];
+    int32 quantity = 8 [json_name = "quantity"];
+    int32 price = 9 [json_name = "price"];
+    int32 discounted_price = 10 [json_name = "discountedPrice"];
+    string payment_provider = 11 [json_name = "paymentProvider"];
+    CurrencySummary currency = 12 [json_name = "currency"];
+    string region = 13 [json_name = "region"];
+    string language = 14 [json_name = "language"];
+    string status = 15 [json_name = "status"];
+    string status_reason = 16 [json_name = "statusReason"];
+    string previous_status = 17 [json_name = "previousStatus"];
+    repeated OrderBundleItemInfo order_bundle_item_infos = 18 [json_name = "orderBundleItemInfos"];
+    int32 deduction = 19 [json_name = "deduction"];
+    repeated DeductionDetail deduction_details = 20 [json_name = "deductionDetails"];
+    int32 actual_paid = 21 [json_name = "actualPaid"];
+}
+
+// path: #/components/schemas/orderCreatedPayloadData
+message OrderCreatedPayloadData { // previously known as 'AnonymousSchema1'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderCancelledPayloadData
+message OrderCancelledPayloadData { // previously known as 'AnonymousSchema2'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderRefundRequestedPayloadData
+message OrderRefundRequestedPayloadData { // previously known as 'AnonymousSchema3'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderStatusUpdatedPayloadData
+message OrderStatusUpdatedPayloadData { // previously known as 'AnonymousSchema4'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderFulfilledPayloadData
+message OrderFulfilledPayloadData { // previously known as 'AnonymousSchema5'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderFulfillFailedPayloadData
+message OrderFulfillFailedPayloadData { // previously known as 'AnonymousSchema6'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderChargedPayloadData
+message OrderChargedPayloadData { // previously known as 'AnonymousSchema7'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderRefundedPayloadData
+message OrderRefundedPayloadData { // previously known as 'AnonymousSchema8'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderRefundFailedPayloadData
+message OrderRefundFailedPayloadData { // previously known as 'AnonymousSchema9'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderChargebackPayloadData
+message OrderChargebackPayloadData { // previously known as 'AnonymousSchema10'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderChargebackReversedPayloadData
+message OrderChargebackReversedPayloadData { // previously known as 'AnonymousSchema11'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/schemas/orderExpiredPayloadData
+message OrderExpiredPayloadData { // previously known as 'AnonymousSchema12'
+    Order order = 1 [json_name = "order"];
+    string timestamp = 2 [json_name = "timestamp"];
+}
+
+// path: #/components/messages/orderCreated/payload
+message OrderCreated {
+    OrderCreatedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderCancelled/payload
+message OrderCancelled {
+    OrderCancelledPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderRefundRequested/payload
+message OrderRefundRequested {
+    OrderRefundRequestedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderStatusUpdated/payload
+message OrderStatusUpdated {
+    OrderStatusUpdatedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderFulfilled/payload
+message OrderFulfilled {
+    OrderFulfilledPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderFulfillFailed/payload
+message OrderFulfillFailed {
+    OrderFulfillFailedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderCharged/payload
+message OrderCharged {
+    OrderChargedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderRefunded/payload
+message OrderRefunded {
+    OrderRefundedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderRefundFailed/payload
+message OrderRefundFailed {
+    OrderRefundFailedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderChargeback/payload
+message OrderChargeback {
+    OrderChargebackPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderChargebackReversed/payload
+message OrderChargebackReversed {
+    OrderChargebackReversedPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+// path: #/components/messages/orderExpired/payload
+message OrderExpired {
+    OrderExpiredPayloadData payload = 1 [json_name = "payload"];
+
+    // allOf(#/components/schemas/event)
+    string id = 2 [json_name = "id"];
+    int64 version = 3 [json_name = "version"];
+    string name = 4 [json_name = "name"];
+    string namespace = 5 [json_name = "namespace"];
+    string parent_namespace = 6 [json_name = "parentNamespace"];
+    string timestamp = 7 [json_name = "timestamp"];
+    string client_id = 8 [json_name = "clientId"];
+    string user_id = 9 [json_name = "userId"];
+    string trace_id = 10 [json_name = "traceId"];
+    string session_id = 11 [json_name = "sessionId"];
+}
+
+
+// --- #/components/messages/{message_name} ---
+
+// path: #/components/messages/orderCreated
+message OrderCreatedMessage {
+    OrderCreated payload = 1;
+}
+
+// path: #/components/messages/orderCancelled
+message OrderCancelledMessage {
+    OrderCancelled payload = 1;
+}
+
+// path: #/components/messages/orderRefundRequested
+message OrderRefundRequestedMessage {
+    OrderRefundRequested payload = 1;
+}
+
+// path: #/components/messages/orderStatusUpdated
+message OrderStatusUpdatedMessage {
+    OrderStatusUpdated payload = 1;
+}
+
+// path: #/components/messages/orderFulfilled
+message OrderFulfilledMessage {
+    OrderFulfilled payload = 1;
+}
+
+// path: #/components/messages/orderFulfillFailed
+message OrderFulfillFailedMessage {
+    OrderFulfillFailed payload = 1;
+}
+
+// path: #/components/messages/orderCharged
+message OrderChargedMessage {
+    OrderCharged payload = 1;
+}
+
+// path: #/components/messages/orderRefunded
+message OrderRefundedMessage {
+    OrderRefunded payload = 1;
+}
+
+// path: #/components/messages/orderRefundFailed
+message OrderRefundFailedMessage {
+    OrderRefundFailed payload = 1;
+}
+
+// path: #/components/messages/orderChargeback
+message OrderChargebackMessage {
+    OrderChargeback payload = 1;
+}
+
+// path: #/components/messages/orderChargebackReversed
+message OrderChargebackReversedMessage {
+    OrderChargebackReversed payload = 1;
+}
+
+// path: #/components/messages/orderExpired
+message OrderExpiredMessage {
+    OrderExpired payload = 1;
+}
+
+
+// --- #/channels/{channel_name}/{operation_type}/message ---
+
+// path: #/channels/orderProcessing/publish/message
+message OrderProcessingPublish {
+    oneof payload {
+        OrderCreatedMessage variant0 = 1;
+        OrderCancelledMessage variant1 = 2;
+        OrderFulfilledMessage variant2 = 3;
+        OrderFulfillFailedMessage variant3 = 4;
+        OrderChargedMessage variant4 = 5;
+        OrderRefundedMessage variant5 = 6;
+        OrderRefundRequestedMessage variant6 = 7;
+        OrderRefundFailedMessage variant7 = 8;
+        OrderChargebackMessage variant8 = 9;
+        OrderChargebackReversedMessage variant9 = 10;
+        OrderExpiredMessage variant10 = 11;
+        OrderStatusUpdatedMessage variant11 = 12;
+    }
+}
+
+
+// --- service ---
+
+
+// Publishes a OrderCreated to the Order Processing channel. (oneOf variant) (orderProcessing OrderCreated)
+service OrderProcessingOrderCreatedService {
+    rpc OnMessage(OrderCreated) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderCancelled to the Order Processing channel. (oneOf variant) (orderProcessing OrderCancelled)
+service OrderProcessingOrderCancelledService {
+    rpc OnMessage(OrderCancelled) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderFulfilled to the Order Processing channel. (oneOf variant) (orderProcessing OrderFulfilled)
+service OrderProcessingOrderFulfilledService {
+    rpc OnMessage(OrderFulfilled) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderFulfillFailed to the Order Processing channel. (oneOf variant) (orderProcessing OrderFulfillFailed)
+service OrderProcessingOrderFulfillFailedService {
+    rpc OnMessage(OrderFulfillFailed) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderCharged to the Order Processing channel. (oneOf variant) (orderProcessing OrderCharged)
+service OrderProcessingOrderChargedService {
+    rpc OnMessage(OrderCharged) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderRefunded to the Order Processing channel. (oneOf variant) (orderProcessing OrderRefunded)
+service OrderProcessingOrderRefundedService {
+    rpc OnMessage(OrderRefunded) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderRefundRequested to the Order Processing channel. (oneOf variant) (orderProcessing OrderRefundRequested)
+service OrderProcessingOrderRefundRequestedService {
+    rpc OnMessage(OrderRefundRequested) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderRefundFailed to the Order Processing channel. (oneOf variant) (orderProcessing OrderRefundFailed)
+service OrderProcessingOrderRefundFailedService {
+    rpc OnMessage(OrderRefundFailed) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderChargeback to the Order Processing channel. (oneOf variant) (orderProcessing OrderChargeback)
+service OrderProcessingOrderChargebackService {
+    rpc OnMessage(OrderChargeback) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderChargebackReversed to the Order Processing channel. (oneOf variant) (orderProcessing OrderChargebackReversed)
+service OrderProcessingOrderChargebackReversedService {
+    rpc OnMessage(OrderChargebackReversed) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderExpired to the Order Processing channel. (oneOf variant) (orderProcessing OrderExpired)
+service OrderProcessingOrderExpiredService {
+    rpc OnMessage(OrderExpired) returns (google.protobuf.Empty);
+}
+
+// Publishes a OrderStatusUpdated to the Order Processing channel. (oneOf variant) (orderProcessing OrderStatusUpdated)
+service OrderProcessingOrderStatusUpdatedService {
+    rpc OnMessage(OrderStatusUpdated) returns (google.protobuf.Empty);
+}

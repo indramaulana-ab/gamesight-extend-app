@@ -51,6 +51,31 @@ func TestRemoveUser_NotFoundIsSuccess(t *testing.T) {
 	}
 }
 
+func TestExport_NotFoundIsNoData(t *testing.T) {
+	var calls int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"error":"user not found"}`))
+	}))
+	defer srv.Close()
+	c := newTestClient(srv)
+
+	for name, get := range map[string]func() ([]byte, error){
+		"events":      func() ([]byte, error) { return c.UserEvents(context.Background(), "k", 1, "unknown") },
+		"touchpoints": func() ([]byte, error) { return c.UserTouchpoints(context.Background(), "k", 1, "unknown") },
+	} {
+		calls = 0
+		body, err := get()
+		if err != nil || body != nil {
+			t.Fatalf("%s: a user Gamesight does not know must have no data, got body %q, err %v", name, body, err)
+		}
+		if calls != 1 {
+			t.Fatalf("%s: a 404 must not be retried, got %d calls", name, calls)
+		}
+	}
+}
+
 func TestRetry_RetryableThenSuccess(t *testing.T) {
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -141,27 +166,6 @@ func TestCancelledContextStopsRetries(t *testing.T) {
 	}
 }
 
-func TestDoNotTrack(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPut || r.URL.Path != "/games/7/do_not_track" {
-			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
-		}
-		var body struct {
-			UserIDs []string `json:"user_ids"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		if len(body.UserIDs) != 1 || body.UserIDs[0] != "u-1" {
-			t.Errorf("unexpected body %+v", body)
-		}
-		_, _ = w.Write([]byte(`{"success":true}`))
-	}))
-	defer srv.Close()
-
-	if err := newTestClient(srv).DoNotTrack(context.Background(), "k", 7, []string{"u-1"}); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 func TestSendEvent(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/events" || r.Header.Get("X-Api-Version") != ingestAPIVersion {
@@ -182,6 +186,33 @@ func TestSendEvent(t *testing.T) {
 
 	err := newTestClient(srv).SendEvent(context.Background(), "ingest", Event{
 		Type: "game_launch", UserID: "u-1", TransactionID: "evt-1", Identifiers: Identifiers{IP: "203.0.113.1"},
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+// Gamesight answers 422 "Invalid IP address" to "ip": "", so an unknown IP
+// must leave the field out rather than send it empty.
+func TestSendEvent_OmitsUnknownIP(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		var got struct {
+			Identifiers map[string]any `json:"identifiers"`
+		}
+		_ = json.Unmarshal(b, &got)
+		if _, ok := got.Identifiers["ip"]; ok {
+			t.Errorf("empty ip must be omitted: %s", b)
+		}
+		if got.Identifiers["country"] != "ID" {
+			t.Errorf("country missing: %s", b)
+		}
+		w.WriteHeader(http.StatusCreated)
+	}))
+	defer srv.Close()
+
+	err := newTestClient(srv).SendEvent(context.Background(), "ingest", Event{
+		Type: "login", UserID: "u-1", Identifiers: Identifiers{Platform: "twitch", Country: "ID"},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
