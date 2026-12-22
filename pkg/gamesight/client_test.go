@@ -191,3 +191,30 @@ func TestSendEvent(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+// Gamesight answers 422 "Invalid IP address" to "ip": "", so an unknown IP
+// must leave the field out rather than send it empty.
+func TestSendEvent_OmitsUnknownIP(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		var got struct {
+			Identifiers map[string]any `json:"identifiers"`
+		}
+		_ = json.Unmarshal(b, &got)
+		if _, ok := got.Identifiers["ip"]; ok {
+			t.Errorf("empty ip must be omitted: %s", b)
+		}
+		if got.Identifiers["country"] != "ID" {
+			t.Errorf("country missing: %s", b)
+		}
+		w.WriteHeader(http.StatusCreated)
+	}))
+	defer srv.Close()
+
+	err := newTestClient(srv).SendEvent(context.Background(), "ingest", Event{
+		Type: "login", UserID: "u-1", Identifiers: Identifiers{Platform: "twitch", Country: "ID"},
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

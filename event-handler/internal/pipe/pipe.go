@@ -166,8 +166,9 @@ func (f *Forwarder) Handle(ctx context.Context, in Incoming) error {
 	base := gamesight.Event{
 		UserID:    in.UserID,
 		Timestamp: in.Timestamp,
-		// AGS IAM events reach Extend without the IP address, which Gamesight
-		// marks as required. The login country is sent instead.
+		// AGS IAM events reach Extend without the IP address. The ip field is
+		// left out (Gamesight then records the request's source address, the
+		// cluster's egress IP) and the login country is sent instead.
 		Identifiers: gamesight.Identifiers{Platform: strings.ToLower(in.PlatformID), Country: in.Country},
 	}
 

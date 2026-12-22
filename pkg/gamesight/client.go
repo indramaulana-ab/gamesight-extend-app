@@ -159,9 +159,11 @@ type Event struct {
 	RevenueAmount   float64 `json:"revenue_amount,omitempty"`
 }
 
-// Identifiers describes the player's device. Gamesight marks ip as required.
+// Identifiers describes the player's device. IP is omitted when unknown:
+// Gamesight rejects an empty ip with 422, and without the field it takes the
+// request's source address instead.
 type Identifiers struct {
-	IP       string `json:"ip"`
+	IP       string `json:"ip,omitempty"`
 	OS       string `json:"os,omitempty"`
 	Platform string `json:"platform,omitempty"`
 	Country  string `json:"country,omitempty"`
