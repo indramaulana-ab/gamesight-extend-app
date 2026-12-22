@@ -20,8 +20,14 @@ import (
 )
 
 type recorder struct {
-	got []pipe.Incoming
-	err error
+	got       []pipe.Incoming
+	purchases []pipe.Purchase
+	err       error
+}
+
+func (r *recorder) HandlePurchase(_ context.Context, p pipe.Purchase) error {
+	r.purchases = append(r.purchases, p)
+	return r.err
 }
 
 func (r *recorder) Handle(_ context.Context, in pipe.Incoming) error {
@@ -31,9 +37,14 @@ func (r *recorder) Handle(_ context.Context, in pipe.Incoming) error {
 
 func dial(t *testing.T, h Handler) *grpc.ClientConn {
 	t.Helper()
+	return dialWith(t, h, true)
+}
+
+func dialWith(t *testing.T, h Handler, purchases bool) *grpc.ClientConn {
+	t.Helper()
 	lis := bufconn.Listen(1 << 20)
 	s := grpc.NewServer()
-	Register(s, h)
+	Register(s, h, purchases)
 	go func() { _ = s.Serve(lis) }()
 	t.Cleanup(s.Stop)
 	conn, err := grpc.NewClient("passthrough:///bufnet",

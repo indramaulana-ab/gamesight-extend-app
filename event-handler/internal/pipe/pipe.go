@@ -1,10 +1,10 @@
 // Copyright (c) 2026 AccelByte Inc. All Rights Reserved.
 // This program is made available under the terms of the MIT License.
 
-// Package pipe decides whether an AGS login event goes to Gamesight, and sends it.
+// Package pipe decides whether an AGS login or purchase event goes to
+// Gamesight, and sends it. Purchases are handled in purchase.go.
 //
-// Only login events are forwarded. A login is sent only when every rule passes,
-// checked in this order:
+// A login is sent only when every rule passes, checked in this order:
 //
 //  1. it is a real login, not a token refresh
 //  2. the namespace is in GAMESIGHT_NAMESPACES
@@ -105,6 +105,25 @@ type Settings struct {
 	DisabledPlatforms map[string]bool
 	// SendWithoutPlatform decides logins that carry no platform.
 	SendWithoutPlatform bool
+	// PurchaseType is the Gamesight event type sent for a purchase. Empty
+	// turns purchases off.
+	PurchaseType string
+	// PurchaseIncludeVirtual also sends store orders paid in virtual currency,
+	// without revenue.
+	PurchaseIncludeVirtual bool
+	// PurchaseIncludeSandbox also sends sandbox (test) purchases.
+	PurchaseIncludeSandbox bool
+}
+
+// SetPurchase adds the purchase rules to settings made by ParseSettings.
+func (s *Settings) SetPurchase(eventType string, includeVirtual, includeSandbox bool) error {
+	s.PurchaseType = strings.TrimSpace(eventType)
+	s.PurchaseIncludeVirtual = includeVirtual
+	s.PurchaseIncludeSandbox = includeSandbox
+	if s.PurchaseType != "" && (s.PurchaseType == s.LoginType || s.PurchaseType == s.RegistrationType) {
+		return fmt.Errorf("GAMESIGHT_PURCHASE_EVENT_TYPE %q is also the login or registration event type", s.PurchaseType)
+	}
+	return nil
 }
 
 // ParseSettings reads the forwarding rules from their raw setting values.
@@ -176,7 +195,7 @@ func (f *Forwarder) Handle(ctx context.Context, in Incoming) error {
 		reg := base
 		reg.Type = f.settings.RegistrationType
 		reg.TransactionID = RegistrationTransactionPrefix + in.UserID
-		if err := f.send(ctx, in, game.IngestKey, reg, true); err != nil {
+		if err := f.send(ctx, in.Kind, in.Namespace, game.IngestKey, reg, true); err != nil {
 			return err
 		}
 	}
@@ -184,7 +203,7 @@ func (f *Forwarder) Handle(ctx context.Context, in Incoming) error {
 	login := base
 	login.Type = f.settings.LoginType
 	login.TransactionID = in.EventID
-	return f.send(ctx, in, game.IngestKey, login, false)
+	return f.send(ctx, in.Kind, in.Namespace, game.IngestKey, login, false)
 }
 
 // check runs the rules. ok is false when the event must not be sent, with the
@@ -205,22 +224,28 @@ func (f *Forwarder) check(ctx context.Context, in Incoming) (game config.Game, o
 		return game, OutcomePlatformOff, false
 	}
 
-	allowed, err := f.consent.Allowed(ctx, in.Namespace, in.UserID)
+	outcome, ok = f.consented(ctx, in.Kind, in.Namespace, in.UserID)
+	return game, outcome, ok
+}
+
+// consented checks the consent policy, the last and only remote rule.
+func (f *Forwarder) consented(ctx context.Context, kind, namespace, userID string) (outcome string, ok bool) {
+	allowed, err := f.consent.Allowed(ctx, namespace, userID)
 	if err != nil {
-		f.log.Warn("consent unknown, event not sent", "kind", in.Kind, "namespace", in.Namespace, "error", err)
-		return game, OutcomeConsentUnknown, false
+		f.log.Warn("consent unknown, event not sent", "kind", kind, "namespace", namespace, "error", err)
+		return OutcomeConsentUnknown, false
 	}
 	if !allowed {
-		return game, OutcomeNoConsent, false
+		return OutcomeNoConsent, false
 	}
-	return game, "", true
+	return "", true
 }
 
 // send posts one event. It returns an error only when the send is worth retrying.
-func (f *Forwarder) send(ctx context.Context, in Incoming, key string, ev gamesight.Event, registration bool) error {
+func (f *Forwarder) send(ctx context.Context, kind, namespace, key string, ev gamesight.Event, registration bool) error {
 	err := f.sender.SendEvent(ctx, key, ev)
 	if err == nil {
-		f.observe(in.Kind, ev.Type, OutcomeSent)
+		f.observe(kind, ev.Type, OutcomeSent)
 		return nil
 	}
 
@@ -230,8 +255,8 @@ func (f *Forwarder) send(ctx context.Context, in Incoming, key string, ev gamesi
 		status = apiErr.Status
 	}
 	if gamesight.IsRetryable(err) {
-		f.log.Warn("Gamesight unavailable, event will be retried", "kind", in.Kind, "event", ev.Type, "namespace", in.Namespace, "status", status)
-		f.observe(in.Kind, ev.Type, OutcomeRetry)
+		f.log.Warn("Gamesight unavailable, event will be retried", "kind", kind, "event", ev.Type, "namespace", namespace, "status", status)
+		f.observe(kind, ev.Type, OutcomeRetry)
 		return fmt.Errorf("gamesight %s send failed (HTTP %d), retryable", ev.Type, status)
 	}
 
@@ -240,16 +265,16 @@ func (f *Forwarder) send(ctx context.Context, in Incoming, key string, ev gamesi
 		// Every forwarded login sends a registration, so after the first one
 		// Gamesight may refuse the repeats. Logging those at ERROR would flood
 		// the logs; a bad key still shows up at ERROR through the 401/403 path.
-		f.log.Debug("Gamesight rejected registration, most likely already registered", "kind", in.Kind, "namespace", in.Namespace, "status", status)
-		f.observe(in.Kind, ev.Type, OutcomeRegistrationRejected)
+		f.log.Debug("Gamesight rejected registration, most likely already registered", "kind", kind, "namespace", namespace, "status", status)
+		f.observe(kind, ev.Type, OutcomeRegistrationRejected)
 		return nil
 	}
 
-	f.log.Error("Gamesight rejected event, dropped", "kind", in.Kind, "event", ev.Type, "namespace", in.Namespace, "status", status)
+	f.log.Error("Gamesight rejected event, dropped", "kind", kind, "event", ev.Type, "namespace", namespace, "status", status)
 	if apiErr != nil {
-		f.log.Debug("Gamesight error body", "kind", in.Kind, "event", ev.Type, "body", apiErr.Body)
+		f.log.Debug("Gamesight error body", "kind", kind, "event", ev.Type, "body", apiErr.Body)
 	}
-	f.observe(in.Kind, ev.Type, OutcomeDropped)
+	f.observe(kind, ev.Type, OutcomeDropped)
 	return nil
 }
 

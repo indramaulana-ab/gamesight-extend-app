@@ -63,15 +63,26 @@ func run(log *slog.Logger) error {
 		return errors.New("GAMESIGHT_SEND_WITHOUT_PLATFORM must be true or false")
 	}
 	if _, set := os.LookupEnv("GAMESIGHT_EVENT_MAPPING"); set {
-		return errors.New("GAMESIGHT_EVENT_MAPPING is no longer used: only logins are forwarded, set GAMESIGHT_LOGIN_EVENT_TYPE and GAMESIGHT_REGISTRATION_EVENT_TYPE instead")
+		return errors.New("GAMESIGHT_EVENT_MAPPING is no longer used: set GAMESIGHT_LOGIN_EVENT_TYPE, GAMESIGHT_REGISTRATION_EVENT_TYPE and GAMESIGHT_PURCHASE_EVENT_TYPE instead")
 	}
 	settings, err := pipe.ParseSettings(
 		config.Env("GAMESIGHT_LOGIN_EVENT_TYPE", "login"),
-		registrationType(),
+		optionalType("GAMESIGHT_REGISTRATION_EVENT_TYPE", "registration"),
 		os.Getenv("GAMESIGHT_DISABLED_PLATFORMS"),
 		sendWithoutPlatform,
 	)
 	if err != nil {
+		return fmt.Errorf("invalid configuration: %w", err)
+	}
+	includeVirtual, err := strconv.ParseBool(config.Env("GAMESIGHT_PURCHASE_INCLUDE_VIRTUAL", "false"))
+	if err != nil {
+		return errors.New("GAMESIGHT_PURCHASE_INCLUDE_VIRTUAL must be true or false")
+	}
+	includeSandbox, err := strconv.ParseBool(config.Env("GAMESIGHT_PURCHASE_INCLUDE_SANDBOX", "false"))
+	if err != nil {
+		return errors.New("GAMESIGHT_PURCHASE_INCLUDE_SANDBOX must be true or false")
+	}
+	if err := settings.SetPurchase(optionalType("GAMESIGHT_PURCHASE_EVENT_TYPE", "purchase"), includeVirtual, includeSandbox); err != nil {
 		return fmt.Errorf("invalid configuration: %w", err)
 	}
 	cacheTTL, err := time.ParseDuration(config.Env("GAMESIGHT_CONSENT_CACHE_TTL", "1m"))
@@ -91,7 +102,7 @@ func run(log *slog.Logger) error {
 
 	events := prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "gamesight_events_total",
-		Help: "AGS login events handled, by AGS event kind, Gamesight event (none when nothing was sent) and outcome (sent, skipped_*, registration_rejected, dropped_rejected, failed_retryable).",
+		Help: "AGS login and purchase events handled, by AGS event kind, Gamesight event (none when nothing was sent) and outcome (sent, skipped_*, registration_rejected, dropped_rejected, failed_retryable).",
 	}, []string{"kind", "event", "outcome"})
 
 	client := gamesight.New(gamesight.Options{
@@ -102,7 +113,7 @@ func run(log *slog.Logger) error {
 	forwarder.Observe = func(kind, event, outcome string) { events.WithLabelValues(kind, event, outcome).Inc() }
 
 	srv := grpc.NewServer(grpc.ChainUnaryInterceptor(prometheusGrpc.UnaryServerInterceptor))
-	service.Register(srv, forwarder)
+	service.Register(srv, forwarder, settings.PurchaseType != "")
 	grpc_health_v1.RegisterHealthServer(srv, health.NewServer())
 	reflection.Register(srv)
 	prometheusGrpc.Register(srv)
@@ -132,7 +143,8 @@ func run(log *slog.Logger) error {
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.Serve(lis) }()
 	log.Info("event-handler started", "namespaces", namespaces.Names(),
-		"loginEvent", settings.LoginType, "registrationEvent", settings.RegistrationType, "grpcPort", grpcPort)
+		"loginEvent", settings.LoginType, "registrationEvent", settings.RegistrationType,
+		"purchaseEvent", settings.PurchaseType, "grpcPort", grpcPort)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -148,11 +160,11 @@ func run(log *slog.Logger) error {
 	return metrics.Shutdown(shutdownCtx)
 }
 
-// registrationType reads GAMESIGHT_REGISTRATION_EVENT_TYPE. Unset means the
-// default "registration"; set to an empty value, registration is turned off.
-func registrationType() string {
-	if v, ok := os.LookupEnv("GAMESIGHT_REGISTRATION_EVENT_TYPE"); ok {
+// optionalType reads an event type that can be turned off. Unset means def;
+// set to an empty value, that event is not sent.
+func optionalType(name, def string) string {
+	if v, ok := os.LookupEnv(name); ok {
 		return v
 	}
-	return "registration"
+	return def
 }

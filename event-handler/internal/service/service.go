@@ -1,7 +1,8 @@
 // Copyright (c) 2026 AccelByte Inc. All Rights Reserved.
 // This program is made available under the terms of the MIT License.
 
-// Package service receives AGS IAM login events from Extend and hands them to the pipe.
+// Package service receives AGS IAM login events and AGS purchase events from
+// Extend and hands them to the pipe.
 package service
 
 import (
@@ -13,20 +14,27 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/AccelByte/gamesight-extend-app/event-handler/internal/pipe"
+	integrationpb "github.com/AccelByte/gamesight-extend-app/event-handler/pkg/pb/ecommerce/integration/v1"
+	orderpb "github.com/AccelByte/gamesight-extend-app/event-handler/pkg/pb/ecommerce/order/v1"
 	pb "github.com/AccelByte/gamesight-extend-app/event-handler/pkg/pb/iam/account/v1"
 )
 
 // Handler is the pipe entry point.
 type Handler interface {
 	Handle(ctx context.Context, in pipe.Incoming) error
+	HandlePurchase(ctx context.Context, p pipe.Purchase) error
 }
 
-// Register registers the gRPC services for the two IAM login events. Extend
-// subscribes the app to the topics of the registered services, so no other
-// IAM event is received.
-func Register(s *grpc.Server, h Handler) {
+// Register registers the gRPC services for the two IAM login events and, when
+// purchases is true, the two purchase events. Extend subscribes the app to the
+// topics of the registered services, so no other AGS event is received.
+func Register(s *grpc.Server, h Handler, purchases bool) {
 	pb.RegisterUserAuthenticationUserLoggedInServiceServer(s, &loggedIn{h})
 	pb.RegisterUserAuthenticationUserThirdPartyLoggedInServiceServer(s, &thirdPartyLoggedIn{h})
+	if purchases {
+		orderpb.RegisterOrderProcessingOrderFulfilledServiceServer(s, &orderFulfilled{h})
+		integrationpb.RegisterIapProcessingIapProcessedServiceServer(s, &iapProcessed{h})
+	}
 }
 
 func reply(err error) (*emptypb.Empty, error) {

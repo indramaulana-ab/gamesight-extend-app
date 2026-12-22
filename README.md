@@ -6,7 +6,7 @@ template that connects AGS to [Gamesight](https://gamesight.io). One repo, two E
 | App | Folder | What it does |
 | --- | --- | --- |
 | GDPR app | `gdpr-app/` | When a player requests their data or deletes their account, AGS GDPR calls this app, and the app exports or deletes the player's Gamesight data. |
-| Event pipe | `event-handler/` | Forwards AGS events (registration, login) to the Gamesight Measurement API, only with player consent and only for enabled platforms. |
+| Event pipe | `event-handler/` | Forwards AGS events (registration, login, purchase) to the Gamesight Measurement API, only with player consent and only for enabled platforms. |
 
 Both apps share `pkg/gamesight` (the Gamesight client) and `pkg/config` (the namespace mapping).
 
