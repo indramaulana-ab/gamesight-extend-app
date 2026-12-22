@@ -14,7 +14,9 @@ COPY pkg/ pkg/
 COPY event-handler/ event-handler/
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/event-handler ./event-handler
 
-FROM public.ecr.aws/c0i0b4n8/accelbyte/base-images/alpine-3.23:1.0.1
+FROM public.ecr.aws/c0i0b4n8/accelbyte/base-images/alpine-3.23:1.0.3
+# Pick up Alpine security fixes released after the base image was built.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY --from=builder /out/event-handler event-handler
 # gRPC server
