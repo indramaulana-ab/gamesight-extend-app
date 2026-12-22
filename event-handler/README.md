@@ -166,8 +166,8 @@ ags extend image-upload --namespace <ns> --app <app> --image-tag <tag> --work-di
 | `AB_BASE_URL` | yes | | Set by Extend. |
 | `AB_CLIENT_ID`, `AB_CLIENT_SECRET` | yes | | An IAM client you create and set on the app (the secret as an Extend secret). It needs `ADMIN:NAMESPACE:{namespace}:LEGAL [READ]`. |
 | `GAMESIGHT_LOGIN_EVENT_TYPE` | no | `login` | Gamesight event type sent for a login |
-| `GAMESIGHT_REGISTRATION_EVENT_TYPE` | no | `registration` | Gamesight event type sent with each login. Set it to an empty value to turn registration off. |
-| `GAMESIGHT_PURCHASE_EVENT_TYPE` | no | `purchase` | Gamesight event type sent for a purchase. Set it to an empty value to turn purchases off; the purchase topics are then not subscribed. |
+| `GAMESIGHT_REGISTRATION_EVENT_TYPE` | no | `registration` | Gamesight event type sent with each login. Set it to `none` to turn registration off (the Extend CLI refuses an empty value). |
+| `GAMESIGHT_PURCHASE_EVENT_TYPE` | no | `purchase` | Gamesight event type sent for a purchase. Set it to `none` to turn purchases off; the purchase topics are then not subscribed. |
 | `GAMESIGHT_PURCHASE_INCLUDE_VIRTUAL` | no | `false` | Also send store orders paid in virtual currency, without revenue |
 | `GAMESIGHT_PURCHASE_INCLUDE_SANDBOX` | no | `false` | Also send sandbox (test) purchases |
 | `GAMESIGHT_DISABLED_PLATFORMS` | no | none | Comma-separated platform IDs, e.g. `ps5,xbox`. For purchases, the IAP store names listed under [Purchases](#purchases). |

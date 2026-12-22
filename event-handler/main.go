@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -160,11 +161,16 @@ func run(log *slog.Logger) error {
 	return metrics.Shutdown(shutdownCtx)
 }
 
-// optionalType reads an event type that can be turned off. Unset means def;
-// set to an empty value, that event is not sent.
+// optionalType reads an event type that can be turned off. Unset means def.
+// An empty value or "none" turns that event off: the Extend CLI and API refuse
+// an empty variable, so "none" is the way to turn it off there.
 func optionalType(name, def string) string {
-	if v, ok := os.LookupEnv(name); ok {
-		return v
+	v, ok := os.LookupEnv(name)
+	if !ok {
+		return def
 	}
-	return def
+	if strings.EqualFold(strings.TrimSpace(v), "none") {
+		return ""
+	}
+	return v
 }
