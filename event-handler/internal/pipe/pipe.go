@@ -254,6 +254,10 @@ func (f *Forwarder) send(ctx context.Context, in Incoming, key string, ev gamesi
 }
 
 func (f *Forwarder) observe(kind, event, outcome string) {
+	// Every outcome, skips and successful sends included, is otherwise only a
+	// metric. At DEBUG it is logged too, so a deployment can be checked from
+	// its logs. No user ID: the logs must not identify the player.
+	f.log.Debug("event handled", "kind", kind, "event", event, "outcome", outcome)
 	if f.Observe != nil {
 		f.Observe(kind, event, outcome)
 	}

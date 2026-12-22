@@ -79,6 +79,22 @@ func newRun(t *testing.T, s Settings) *run {
 	return r
 }
 
+// Skips are otherwise silent: at DEBUG each outcome is logged, without the user ID.
+func TestHandle_LogsOutcomeAtDebug(t *testing.T) {
+	r := newRun(t, settings(t, "", false))
+	*r.consent = fakeConsent{allowed: false}
+	if err := r.f.Handle(context.Background(), login("studioa-game1", "steam")); err != nil {
+		t.Fatal(err)
+	}
+	logs := r.logs.String()
+	if !strings.Contains(logs, `"msg":"event handled"`) || !strings.Contains(logs, `"outcome":"`+OutcomeNoConsent+`"`) {
+		t.Fatalf("outcome not logged at DEBUG: %s", logs)
+	}
+	if strings.Contains(logs, "u1") {
+		t.Fatalf("logs leak the user ID: %s", logs)
+	}
+}
+
 func TestHandle_SendsRegistrationThenLogin(t *testing.T) {
 	r := newRun(t, settings(t, "", false))
 	if err := r.f.Handle(context.Background(), login("studioa-game2", "Steam")); err != nil {
